@@ -3,9 +3,7 @@
 import React, { useMemo } from "react";
 import { Leaf, Package, PiggyBank, Pin, Repeat, Users, X } from "lucide-react";
 import { useApp } from "@/context/AppContext";
-import { formatPrice } from "@/lib/utils";
 
-/** Report (GLB300) targets – lower bound of each range. */
 const TARGETS = {
   students: 35,
   listings: 25,
@@ -15,7 +13,7 @@ const TARGETS = {
 };
 
 export function ImpactModal() {
-  const { isImpactOpen, closeImpact, users, currentUser, products, needPosts } =
+  const { lang, t, isImpactOpen, closeImpact, users, currentUser, products, needPosts } =
     useApp();
 
   const stats = useMemo(() => {
@@ -27,7 +25,6 @@ export function ImpactModal() {
     const openNeeds = needPosts.filter((n) => n.status === "open");
     const fulfilledNeeds = needPosts.filter((n) => n.status === "fulfilled");
 
-    // Savings = estimated new price - price actually paid (0 for free / borrow)
     const savingOf = (p: (typeof products)[number]) => {
       if (!p.retailPrice || p.retailPrice <= 0) return 0;
       const paid = p.listingType === "sale" || !p.listingType ? p.price : 0;
@@ -60,38 +57,41 @@ export function ImpactModal() {
 
   if (!isImpactOpen) return null;
 
+  const formatAmount = (n: number) =>
+    `${n.toLocaleString(lang === "en" ? "en-US" : "tr-TR")} ₺`;
+
   const cards = [
     {
       icon: <Users className="w-5 h-5" />,
-      label: "Kayıtlı AGÜ Öğrencisi",
+      label: t("Kayıtlı AGÜ Öğrencisi", "Registered AGU Students"),
       value: String(stats.students),
       target: TARGETS.students,
       current: stats.students,
-      hint: `Hedef: 35–50 öğrenci`,
+      hint: t("Hedef: 35–50 öğrenci", "Target: 35–50 students"),
     },
     {
       icon: <Package className="w-5 h-5" />,
-      label: "Aktif Vitrin İlanı",
+      label: t("Aktif Vitrin İlanı", "Active Marketplace Listings"),
       value: String(stats.activeListings),
       target: TARGETS.listings,
       current: stats.activeListings,
-      hint: `Hedef: 25–35 ilan`,
+      hint: t("Hedef: 25–35 ilan", "Target: 25–35 listings"),
     },
     {
       icon: <Pin className="w-5 h-5" />,
-      label: "Açık İhtiyaç İsteği",
+      label: t("Açık İhtiyaç İsteği", "Open Wishboard Requests"),
       value: String(stats.openNeeds),
       target: TARGETS.needs,
       current: stats.openNeeds,
-      hint: `Hedef: 10–15 istek`,
+      hint: t("Hedef: 10–15 istek", "Target: 10–15 requests"),
     },
     {
       icon: <Repeat className="w-5 h-5" />,
-      label: "Tamamlanan Takas",
+      label: t("Tamamlanan Takas", "Completed Handovers"),
       value: String(stats.completedSwaps),
       target: TARGETS.swaps,
       current: stats.completedSwaps,
-      hint: `Hedef: 10–15 takas`,
+      hint: t("Hedef: 10–15 takas", "Target: 10–15 swaps"),
     },
   ];
 
@@ -102,11 +102,16 @@ export function ImpactModal() {
           <div>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2">
               <Leaf className="w-3.5 h-3.5" />
-              SDG 4 & SDG 12 • Canlı Veri
+              {t("SDG 4 & SDG 12 • Canlı Veri", "SDG 4 & SDG 12 • Live Data")}
             </span>
-            <h2 className="text-xl sm:text-2xl font-extrabold">Kampüs Etkisi (Impact)</h2>
+            <h2 className="text-xl sm:text-2xl font-extrabold">
+              {t("Kampüs Etkisi (Impact)", "Campus Impact Dashboard")}
+            </h2>
             <p className="text-xs text-slate-300 mt-1">
-              Firestore verilerinden anlık hesaplanır; GLB300 raporundaki hedeflerle karşılaştırılır.
+              {t(
+                "Firestore verilerinden anlık hesaplanır; GLB300 raporundaki hedeflerle karşılaştırılır.",
+                "Calculated live from Firestore data and tracked against GLB300 project targets."
+              )}
             </p>
           </div>
           <button
@@ -127,25 +132,29 @@ export function ImpactModal() {
               </div>
               <div>
                 <div className="text-xs font-bold uppercase tracking-wider text-emerald-800">
-                  Toplam Öğrenci Tasarrufu
+                  {t("Toplam Öğrenci Tasarrufu", "Total Student Savings")}
                 </div>
                 <div className="text-3xl font-extrabold text-emerald-700">
-                  {formatPrice(stats.totalSavings)}
-                  {stats.totalSavings === 0 && (
-                    <span className="sr-only">0 ₺</span>
-                  )}
+                  {formatAmount(stats.totalSavings)}
                 </div>
                 <div className="text-[11px] text-emerald-900/70 mt-0.5">
-                  Σ (Tahmini sıfır fiyatı − ödenen fiyat) • yalnızca satıldı/verildi işaretli ilanlar
+                  {t(
+                    "Σ (Tahmini sıfır fiyatı − ödenen fiyat) • yalnızca satıldı/verildi işaretli ilanlar",
+                    "Σ (Estimated retail price − paid price) • completed handovers only"
+                  )}
                 </div>
               </div>
             </div>
             <div className="text-right">
-              <div className="text-[11px] text-slate-500">Potansiyel (aktif ilanlar)</div>
-              <div className="text-lg font-extrabold text-slate-800">
-                {formatPrice(stats.potentialSavings)}
+              <div className="text-[11px] text-slate-500">
+                {t("Potansiyel (aktif ilanlar)", "Potential (active listings)")}
               </div>
-              <div className="text-[11px] text-slate-400">Hedef: 2.500–6.000 ₺</div>
+              <div className="text-lg font-extrabold text-slate-800">
+                {formatAmount(stats.potentialSavings)}
+              </div>
+              <div className="text-[11px] text-slate-400">
+                {t("Hedef: 2.500–6.000 ₺", "Target: 2,500–6,000 ₺")}
+              </div>
             </div>
           </div>
 
@@ -176,7 +185,7 @@ export function ImpactModal() {
                     </div>
                     <div className="flex justify-between text-[11px] text-slate-400 mt-1">
                       <span>{c.hint}</span>
-                      <span>%{pct}</span>
+                      <span>{lang === "en" ? `${pct}%` : `%${pct}`}</span>
                     </div>
                   </div>
                 </div>
@@ -186,18 +195,29 @@ export function ImpactModal() {
 
           <div className="grid grid-cols-2 gap-4 text-center">
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-              <div className="text-xl font-extrabold text-slate-900">{stats.fulfilledNeeds}</div>
-              <div className="text-[11px] text-slate-500">Karşılanan İhtiyaç İlanı</div>
+              <div className="text-xl font-extrabold text-slate-900">
+                {stats.fulfilledNeeds}
+              </div>
+              <div className="text-[11px] text-slate-500">
+                {t("Karşılanan İhtiyaç İlanı", "Fulfilled Need Requests")}
+              </div>
             </div>
             <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-              <div className="text-xl font-extrabold text-slate-900">{stats.freeOrBorrowShared}</div>
-              <div className="text-[11px] text-slate-500">Ücretsiz / Ödünç Paylaşım</div>
+              <div className="text-xl font-extrabold text-slate-900">
+                {stats.freeOrBorrowShared}
+              </div>
+              <div className="text-[11px] text-slate-500">
+                {t("Ücretsiz / Ödünç Paylaşım", "Free / Borrow Handovers")}
+              </div>
             </div>
           </div>
 
           {stats.completedWithoutRetail > 0 && (
             <p className="text-[11px] text-slate-400">
-              {stats.completedWithoutRetail} tamamlanan ilanda “Tahmini Sıfır Fiyatı” girilmediği için tasarruf hesabına dahil edilmedi.
+              {t(
+                `${stats.completedWithoutRetail} tamamlanan ilanda “Tahmini Sıfır Fiyatı” girilmediği için tasarruf hesabına dahil edilmedi.`,
+                `${stats.completedWithoutRetail} completed listings did not include an estimated retail price and were excluded from savings.`
+              )}
             </p>
           )}
         </div>

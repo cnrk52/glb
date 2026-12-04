@@ -33,13 +33,21 @@ import {
 } from "@/types";
 import { useApp } from "@/context/AppContext";
 import { compressImage } from "@/lib/image";
+import {
+  getLocalizedCategoryLabel,
+  getLocalizedConditionLabel,
+  getLocalizedHandoverName,
+  getLocalizedHandoverZone,
+  getLocalizedUrgencyLabel,
+} from "@/lib/i18n";
 
 const MAX_IMAGES = 5;
-// Keep the whole document comfortably below Firestore's 1 MB limit
 const MAX_TOTAL_IMAGE_CHARS = 700_000;
 
 export function AddListingModal() {
   const {
+    lang,
+    t,
     isAddListingModalOpen,
     addListingInitialMode,
     closeAddListingModal,
@@ -49,7 +57,6 @@ export function AddListingModal() {
 
   const [mode, setMode] = useState<"product" | "need">("product");
 
-  // Option A: Product State
   const [prodTitle, setProdTitle] = useState("");
   const [prodCategory, setProdCategory] =
     useState<Exclude<ProductCategory, "all">>("lab_stationery");
@@ -69,7 +76,6 @@ export function AddListingModal() {
   const [isCompressing, setIsCompressing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Option B: Need Post State
   const [needTitle, setNeedTitle] = useState("");
   const [needCategory, setNeedCategory] =
     useState<Exclude<ProductCategory, "all">>("lab_stationery");
@@ -106,13 +112,17 @@ export function AddListingModal() {
 
     const room = MAX_IMAGES - selectedImages.length;
     if (room <= 0) {
-      setImageError(`En fazla ${MAX_IMAGES} fotoğraf ekleyebilirsin.`);
+      setImageError(
+        t(
+          `En fazla ${MAX_IMAGES} fotoğraf ekleyebilirsin.`,
+          `You can add up to ${MAX_IMAGES} photos.`
+        )
+      );
       return;
     }
 
     setIsCompressing(true);
     try {
-      // HTML5 Canvas: max 800px width, JPEG quality 0.7
       const compressed: string[] = [];
       for (const f of files.slice(0, room)) {
         compressed.push(await compressImage(f));
@@ -120,16 +130,28 @@ export function AddListingModal() {
       const next = [...selectedImages, ...compressed];
       if (totalImageChars(next) > MAX_TOTAL_IMAGE_CHARS) {
         setImageError(
-          "Fotoğraflar toplamda çok büyük. Lütfen daha az veya daha küçük fotoğraf seç."
+          t(
+            "Fotoğraflar toplamda çok büyük. Lütfen daha az veya daha küçük fotoğraf seç.",
+            "Total image size is too large. Please pick fewer or smaller images."
+          )
         );
         return;
       }
       setSelectedImages(next);
       if (files.length > room) {
-        setImageError(`En fazla ${MAX_IMAGES} fotoğraf eklenebilir; fazlası alınmadı.`);
+        setImageError(
+          t(
+            `En fazla ${MAX_IMAGES} fotoğraf eklenebilir; fazlası alınmadı.`,
+            `Max ${MAX_IMAGES} photos allowed; extra files were skipped.`
+          )
+        );
       }
     } catch (err) {
-      setImageError(err instanceof Error ? err.message : "Görsel yüklenemedi.");
+      setImageError(
+        err instanceof Error
+          ? err.message
+          : t("Görsel yüklenemedi.", "Failed to load image.")
+      );
     } finally {
       setIsCompressing(false);
     }
@@ -140,7 +162,12 @@ export function AddListingModal() {
     if (selectedImages.includes(url)) {
       setSelectedImages((prev) => prev.filter((u) => u !== url));
     } else if (selectedImages.length >= MAX_IMAGES) {
-      setImageError(`En fazla ${MAX_IMAGES} fotoğraf ekleyebilirsin.`);
+      setImageError(
+        t(
+          `En fazla ${MAX_IMAGES} fotoğraf ekleyebilirsin.`,
+          `You can add up to ${MAX_IMAGES} photos.`
+        )
+      );
     } else {
       setSelectedImages((prev) => [...prev, url]);
     }
@@ -159,7 +186,10 @@ export function AddListingModal() {
       title: prodTitle,
       description:
         prodDescription.trim() ||
-        "AGÜ Sümer Kampüsü içinde elden teslim edilecek temiz akademik materyal.",
+        t(
+          "AGÜ Sümer Kampüsü içinde elden teslim edilecek temiz akademik materyal.",
+          "Clean academic item available for in-person handover at AGU Sümer Campus."
+        ),
       price: listingType === "sale" ? Math.max(0, Number(prodPrice) || 0) : 0,
       listingType,
       retailPrice: Number(retailPrice) > 0 ? Number(retailPrice) : undefined,
@@ -170,7 +200,6 @@ export function AddListingModal() {
       courseCode: prodCourseCode,
     });
 
-    // Reset & Close
     setProdTitle("");
     setProdDescription("");
     setProdCourseCode("");
@@ -183,18 +212,21 @@ export function AddListingModal() {
     e.preventDefault();
     if (!needTitle.trim()) return;
 
-    let budgetLabel = "Ücretsiz / Ödünç";
+    let budgetLabel = t("Ücretsiz / Ödünç", "Free / Borrow");
     if (budgetType === "max_price") {
       budgetLabel = `Max ${Number(maxBudget) || 150} TL`;
     } else if (budgetType === "negotiable") {
-      budgetLabel = "Fiyat Konuşulur";
+      budgetLabel = t("Fiyat Konuşulur", "Negotiable");
     }
 
     addNeedPost({
       title: needTitle,
       description:
         needDescription.trim() ||
-        "Elinde bu ürün olan arkadaşlar mesaj gönderirse kampüs içinde hemen teslim alabilirim.",
+        t(
+          "Elinde bu ürün olan arkadaşlar mesaj gönderirse kampüs içinde hemen teslim alabilirim.",
+          "If you have this item, please message me — I can pick it up on campus anytime."
+        ),
       category: needCategory,
       urgency: needUrgency,
       budgetType,
@@ -218,10 +250,10 @@ export function AddListingModal() {
           <div>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400 uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
-              Sümer Kampüsü İlan Merkezi
+              {t("Sümer Kampüsü İlan Merkezi", "Sümer Campus Listing Hub")}
             </span>
             <h2 className="text-lg sm:text-xl font-bold mt-0.5">
-              Yeni Kampüs İlanı Oluştur
+              {t("Yeni Kampüs İlanı Oluştur", "Create a New Campus Listing")}
             </h2>
           </div>
           <button
@@ -256,10 +288,13 @@ export function AddListingModal() {
               </div>
               <div>
                 <div className="text-xs sm:text-sm font-bold text-slate-900">
-                  Ürün Sat / Ücretsiz Ver
+                  {t("Ürün Sat / Ücretsiz Ver", "Sell / Give Away / Lend")}
                 </div>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Vitrine ders kitabı, lab önlüğü veya ekipman ekle
+                  {t(
+                    "Vitrine ders kitabı, lab önlüğü veya ekipman ekle",
+                    "List a textbook, lab coat, or gear in the marketplace"
+                  )}
                 </p>
               </div>
             </button>
@@ -284,29 +319,31 @@ export function AddListingModal() {
               </div>
               <div>
                 <div className="text-xs sm:text-sm font-bold text-slate-900">
-                  İhtiyaç İlanı Aç
+                  {t("İhtiyaç İlanı Aç", "Post a Need Request")}
                 </div>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Aradığın veya ödünç istediğin ürünü İhtiyaç Panosuna yaz
+                  {t(
+                    "Aradığın veya ödünç istediğin ürünü İhtiyaç Panosuna yaz",
+                    "Ask campus peers on the Wishboard for an item you need"
+                  )}
                 </p>
               </div>
             </button>
           </div>
         </div>
 
-        {/* OPTION A: ÜRÜN KOY (SAT VEYA ÜCRETSİZ VER) */}
+        {/* OPTION A: PRODUCT */}
         {mode === "product" ? (
           <form
             onSubmit={handleProductSubmit}
             className="p-6 space-y-5 max-h-[72vh] overflow-y-auto"
           >
-            {/* Multi-photo upload (auto-compressed) & preset selector */}
             <div>
               <div className="flex items-center justify-between mb-2 gap-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                   <ImageIcon className="w-3.5 h-3.5 text-emerald-600" />
                   <span>
-                    Ürün Fotoğrafları ({selectedImages.length}/{MAX_IMAGES})
+                    {t("Ürün Fotoğrafları", "Item Photos")} ({selectedImages.length}/{MAX_IMAGES})
                   </span>
                 </label>
                 <input
@@ -324,7 +361,11 @@ export function AddListingModal() {
                   className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   <Upload className="w-3.5 h-3.5" />
-                  <span>{isCompressing ? "Sıkıştırılıyor..." : "Cihazdan Yükle (Çoklu)"}</span>
+                  <span>
+                    {isCompressing
+                      ? t("Sıkıştırılıyor...", "Compressing...")
+                      : t("Cihazdan Yükle (Çoklu)", "Upload Photos")}
+                  </span>
                 </button>
               </div>
 
@@ -338,14 +379,14 @@ export function AddListingModal() {
                       <img src={url} alt="" className="w-full h-full object-cover" />
                       {idx === 0 && (
                         <span className="absolute bottom-0 inset-x-0 text-center text-[9px] font-bold bg-emerald-600 text-white">
-                          Kapak
+                          {t("Kapak", "Cover")}
                         </span>
                       )}
                       <button
                         type="button"
                         onClick={() => removeImage(idx)}
                         className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-rose-600 text-white flex items-center justify-center cursor-pointer"
-                        title="Kaldır"
+                        title={t("Kaldır", "Remove")}
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -388,44 +429,49 @@ export function AddListingModal() {
                 })}
               </div>
               <p className="text-[11px] text-slate-400 mt-2">
-                Yüklenen fotoğraflar otomatik sıkıştırılır (max 800px, JPEG %70). Hazır görselleri tıklayarak ekleyip çıkarabilirsin.
+                {t(
+                  "Yüklenen fotoğraflar otomatik sıkıştırılır (max 800px, JPEG %70). Hazır görselleri tıklayarak ekleyip çıkarabilirsin.",
+                  "Uploaded photos are auto-compressed (max 800px). Click preset icons to toggle them."
+                )}
               </p>
             </div>
 
-            {/* Product Title & Course Code */}
             <div className="grid sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  İlan Başlığı <span className="text-rose-500">*</span>
+                  {t("İlan Başlığı", "Listing Title")}{" "}
+                  <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
                   required
                   value={prodTitle}
                   onChange={(e) => setProdTitle(e.target.value)}
-                  placeholder="Örn: Casio fx-991EX Hesap Makinesi / L Beden Lab Önlüğü"
+                  placeholder={t(
+                    "Örn: Casio fx-991EX Hesap Makinesi / L Beden Lab Önlüğü",
+                    "e.g. Casio fx-991EX Calculator / Size L Lab Coat"
+                  )}
                   className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
                 />
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  İlgili Ders Kodu
+                  {t("İlgili Ders Kodu", "Course Code")}
                 </label>
                 <input
                   type="text"
                   value={prodCourseCode}
                   onChange={(e) => setProdCourseCode(e.target.value)}
-                  placeholder="Örn: CHEM 101, MATH 102"
+                  placeholder={t("Örn: CHEM 101, MATH 102", "e.g. CHEM 101, MATH 102")}
                   className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
 
-            {/* Category & Condition */}
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Kategori
+                  {t("Kategori", "Category")}
                 </label>
                 <select
                   value={prodCategory}
@@ -438,7 +484,7 @@ export function AddListingModal() {
                 >
                   {selectableCategories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
-                      {cat.label}
+                      {getLocalizedCategoryLabel(cat.id, lang)}
                     </option>
                   ))}
                 </select>
@@ -446,7 +492,7 @@ export function AddListingModal() {
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Ürün Durumu
+                  {t("Ürün Durumu", "Item Condition")}
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   {PRODUCT_CONDITIONS.map((cond) => (
@@ -460,21 +506,20 @@ export function AddListingModal() {
                           : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
                       }`}
                     >
-                      {cond.label}
+                      {getLocalizedConditionLabel(cond.id, lang)}
                     </button>
                   ))}
                 </div>
               </div>
             </div>
 
-            {/* Listing type: Ücretli / Ücretsiz / Ödünç + optional retail price */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
-                  Paylaşım Türü & Fiyatlandırma
+                  {t("Paylaşım Türü & Fiyatlandırma", "Listing Type & Price")}
                 </span>
                 <span className="text-[11px] text-emerald-700 font-medium">
-                  SDG 12 Döngüsel Kampüs Desteği
+                  {t("SDG 12 Döngüsel Kampüs Desteği", "SDG 12 Circular Economy")}
                 </span>
               </div>
 
@@ -489,7 +534,7 @@ export function AddListingModal() {
                   }`}
                 >
                   <Tag className="w-4 h-4" />
-                  <span>Ücretli</span>
+                  <span>{t("Ücretli", "For Sale")}</span>
                 </button>
                 <button
                   type="button"
@@ -501,7 +546,7 @@ export function AddListingModal() {
                   }`}
                 >
                   <Gift className="w-4 h-4" />
-                  <span>Ücretsiz</span>
+                  <span>{t("Ücretsiz", "Free")}</span>
                 </button>
                 <button
                   type="button"
@@ -513,14 +558,14 @@ export function AddListingModal() {
                   }`}
                 >
                   <Repeat className="w-4 h-4" />
-                  <span>Ödünç Ver</span>
+                  <span>{t("Ödünç Ver", "Lend")}</span>
                 </button>
               </div>
 
               {listingType === "sale" && (
                 <div className="pt-1">
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Satış Fiyatı (TL)
+                    {t("Satış Fiyatı (TL)", "Sale Price (TL)")}
                   </label>
                   <input
                     type="number"
@@ -528,27 +573,39 @@ export function AddListingModal() {
                     required
                     value={prodPrice}
                     onChange={(e) => setProdPrice(e.target.value)}
-                    placeholder="Örn: 250"
+                    placeholder={t("Örn: 250", "e.g. 250")}
                     className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-emerald-500"
                   />
                 </div>
               )}
               {listingType === "free" && (
                 <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
-                  🌱 Bu ürün vitrinde yeşil <strong>ÜCRETSİZ</strong> rozetiyle yayınlanacak ve ihtiyacı olan bir AGÜ öğrencisine doğrudan destek olacak!
+                  🌱{" "}
+                  {t(
+                    "Bu ürün vitrinde yeşil ÜCRETSİZ rozetiyle yayınlanacak ve ihtiyacı olan bir AGÜ öğrencisine doğrudan destek olacak!",
+                    "This item will display a green FREE badge and directly support a fellow AGU student!"
+                  )}
                 </div>
               )}
               {listingType === "borrow" && (
                 <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 font-medium">
-                  🔁 Bu ürün <strong>ÖDÜNÇ</strong> rozetiyle yayınlanır; kullanım sonrası sana iade edilmek üzere kampüste elden verilir.
+                  🔁{" "}
+                  {t(
+                    "Bu ürün ÖDÜNÇ rozetiyle yayınlanır; kullanım sonrası sana iade edilmek üzere kampüste elden verilir.",
+                    "Listed with a BORROW badge — handed over on campus to be returned to you after use."
+                  )}
                 </div>
               )}
 
               <div>
                 <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  Tahmini Sıfır Fiyatı (TL){" "}
+                  {t("Tahmini Sıfır Fiyatı (TL)", "Estimated Retail Price (TL)")}{" "}
                   <span className="font-normal text-slate-400">
-                    — opsiyonel, kampüs tasarruf hesabında kullanılır
+                    —{" "}
+                    {t(
+                      "opsiyonel, kampüs tasarruf hesabında kullanılır",
+                      "optional, used for campus savings impact"
+                    )}
                   </span>
                 </label>
                 <input
@@ -556,17 +613,24 @@ export function AddListingModal() {
                   min={0}
                   value={retailPrice}
                   onChange={(e) => setRetailPrice(e.target.value)}
-                  placeholder="Örn: 900 (yeni alındığında ne kadar?)"
+                  placeholder={t(
+                    "Örn: 900 (yeni alındığında ne kadar?)",
+                    "e.g. 900 (approx. brand new price)"
+                  )}
                   className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
 
-            {/* Campus Handover Location */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Tercih Edilen Sümer Kampüsü Teslim Noktası</span>
+                <span>
+                  {t(
+                    "Tercih Edilen Sümer Kampüsü Teslim Noktası",
+                    "Preferred Sümer Campus Handover Spot"
+                  )}
+                </span>
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {CAMPUS_HANDOVER_POINTS.map((pt) => (
@@ -580,25 +644,29 @@ export function AddListingModal() {
                         : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                     }`}
                   >
-                    <div className="text-xs font-semibold">{pt.id}</div>
+                    <div className="text-xs font-semibold">
+                      {getLocalizedHandoverName(pt.id, lang)}
+                    </div>
                     <div className="text-[10px] text-slate-500 truncate">
-                      {pt.zone}
+                      {getLocalizedHandoverZone(pt.id, lang)}
                     </div>
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Description */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                Açıklama & Teslim Notu
+                {t("Açıklama & Teslim Notu", "Description & Pickup Notes")}
               </label>
               <textarea
                 rows={3}
                 value={prodDescription}
                 onChange={(e) => setProdDescription(e.target.value)}
-                placeholder="Ürünün detaylarını, hangi ders için uygun olduğunu ve kampüste hangi saatlerde teslim edebileceğini yaz..."
+                placeholder={t(
+                  "Ürünün detaylarını, hangi ders için uygun olduğunu ve kampüste hangi saatlerde teslim edebileceğini yaz...",
+                  "Describe the item, relevant courses, and when you're available on campus..."
+                )}
                 className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
               />
             </div>
@@ -609,19 +677,19 @@ export function AddListingModal() {
                 onClick={closeAddListingModal}
                 className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
-                Vazgeç
+                {t("Vazgeç", "Cancel")}
               </button>
               <button
                 type="submit"
                 className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 flex items-center gap-1.5 cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
-                <span>Vitrin İlanını Yayınla</span>
+                <span>{t("Vitrin İlanını Yayınla", "Publish Listing")}</span>
               </button>
             </div>
           </form>
         ) : (
-          /* OPTION B: İHTİYAÇ İLANI AÇ (ARADIĞIN ÜRÜNÜ YAZ) */
+          /* OPTION B: NEED POST */
           <form
             onSubmit={handleNeedSubmit}
             className="p-6 space-y-5 max-h-[72vh] overflow-y-auto"
@@ -629,7 +697,7 @@ export function AddListingModal() {
             <div className="grid sm:grid-cols-3 gap-4">
               <div className="sm:col-span-2">
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Aradığın Ürün / İhtiyaç Başlığı{" "}
+                  {t("Aradığın Ürün / İhtiyaç Başlığı", "Needed Item Title")}{" "}
                   <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -637,29 +705,31 @@ export function AddListingModal() {
                   required
                   value={needTitle}
                   onChange={(e) => setNeedTitle(e.target.value)}
-                  placeholder="Örn: Perşembe Kimya Labı için L beden önlük lazım"
+                  placeholder={t(
+                    "Örn: Perşembe Kimya Labı için L beden önlük lazım",
+                    "e.g. Need a size L lab coat for Thursday Chemistry Lab"
+                  )}
                   className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
                 />
               </div>
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  Ders Kodu (Opsiyonel)
+                  {t("Ders Kodu (Opsiyonel)", "Course Code (Optional)")}
                 </label>
                 <input
                   type="text"
                   value={needCourseCode}
                   onChange={(e) => setNeedCourseCode(e.target.value)}
-                  placeholder="Örn: CHEM 101"
+                  placeholder={t("Örn: CHEM 101", "e.g. CHEM 101")}
                   className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
                 />
               </div>
             </div>
 
-            {/* Category & Urgency Level */}
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  İhtiyaç Kategorisi
+                  {t("İhtiyaç Kategorisi", "Category")}
                 </label>
                 <select
                   value={needCategory}
@@ -672,7 +742,7 @@ export function AddListingModal() {
                 >
                   {selectableCategories.map((cat) => (
                     <option key={cat.id} value={cat.id}>
-                      {cat.label}
+                      {getLocalizedCategoryLabel(cat.id, lang)}
                     </option>
                   ))}
                 </select>
@@ -681,7 +751,7 @@ export function AddListingModal() {
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center gap-1">
                   <AlertTriangle className="w-3.5 h-3.5 text-rose-500" />
-                  <span>Aciliyet Durumu</span>
+                  <span>{t("Aciliyet Durumu", "Urgency Level")}</span>
                 </label>
                 <select
                   value={needUrgency}
@@ -694,17 +764,16 @@ export function AddListingModal() {
                     Object.keys(NEED_URGENCY_CONFIG) as NeedUrgency[]
                   ).map((uKey) => (
                     <option key={uKey} value={uKey}>
-                      {NEED_URGENCY_CONFIG[uKey].label}
+                      {getLocalizedUrgencyLabel(uKey, lang)}
                     </option>
                   ))}
                 </select>
               </div>
             </div>
 
-            {/* Budget Expectation */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
-                Bütçe / Edinme Tercihi
+                {t("Bütçe / Edinme Tercihi", "Budget / Preference")}
               </label>
               <div className="grid grid-cols-3 gap-2">
                 <button
@@ -716,7 +785,7 @@ export function AddListingModal() {
                       : "bg-white text-slate-700 border-slate-200"
                   }`}
                 >
-                  Ücretsiz / Ödünç
+                  {t("Ücretsiz / Ödünç", "Free / Borrow")}
                 </button>
                 <button
                   type="button"
@@ -727,7 +796,7 @@ export function AddListingModal() {
                       : "bg-white text-slate-700 border-slate-200"
                   }`}
                 >
-                  Max Bütçe Belirle
+                  {t("Max Bütçe Belirle", "Set Max Budget")}
                 </button>
                 <button
                   type="button"
@@ -738,31 +807,30 @@ export function AddListingModal() {
                       : "bg-white text-slate-700 border-slate-200"
                   }`}
                 >
-                  Fiyat Konuşulur
+                  {t("Fiyat Konuşulur", "Negotiable")}
                 </button>
               </div>
 
               {budgetType === "max_price" && (
                 <div>
                   <label className="block text-xs font-semibold text-slate-600 mb-1">
-                    Ayırdığın Maksimum Bütçe (TL)
+                    {t("Ayırdığın Maksimum Bütçe (TL)", "Maximum Budget (TL)")}
                   </label>
                   <input
                     type="number"
                     min={10}
                     value={maxBudget}
                     onChange={(e) => setMaxBudget(e.target.value)}
-                    placeholder="Örn: 150"
+                    placeholder={t("Örn: 150", "e.g. 150")}
                     className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white"
                   />
                 </div>
               )}
             </div>
 
-            {/* Preferred Handover Point */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                Nerede Teslim Alabilirsin?
+                {t("Nerede Teslim Alabilirsin?", "Preferred Pickup Spot")}
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {CAMPUS_HANDOVER_POINTS.map((pt) => (
@@ -776,22 +844,24 @@ export function AddListingModal() {
                         : "bg-white border-slate-200 text-slate-600"
                     }`}
                   >
-                    {pt.id}
+                    {getLocalizedHandoverName(pt.id, lang)}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Description */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                Detaylı Açıklama
+                {t("Detaylı Açıklama", "Detailed Description")}
               </label>
               <textarea
                 rows={3}
                 value={needDescription}
                 onChange={(e) => setNeedDescription(e.target.value)}
-                placeholder="Ürüne ne zaman ihtiyacın olduğunu, ödünç mü yoksa satın almak için mi aradığını belirt..."
+                placeholder={t(
+                  "Ürüne ne zaman ihtiyacın olduğunu, ödünç mü yoksa satın almak için mi aradığını belirt...",
+                  "Explain when you need it and whether you want to borrow or buy..."
+                )}
                 className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
               />
             </div>
@@ -802,14 +872,14 @@ export function AddListingModal() {
                 onClick={closeAddListingModal}
                 className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
               >
-                Vazgeç
+                {t("Vazgeç", "Cancel")}
               </button>
               <button
                 type="submit"
                 className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 flex items-center gap-1.5 cursor-pointer"
               >
                 <Pin className="w-4 h-4" />
-                <span>İhtiyaç Panosuna Ekle</span>
+                <span>{t("İhtiyaç Panosuna Ekle", "Post to Wishboard")}</span>
               </button>
             </div>
           </form>

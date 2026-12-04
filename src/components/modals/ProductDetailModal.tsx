@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import {
   CalendarClock,
-  CheckCircle2,
   Gift,
   Heart,
   MapPin,
@@ -19,15 +18,19 @@ import {
 import { CAMPUS_HANDOVER_POINTS } from "@/lib/constants";
 import { CampusHandoverPoint } from "@/types";
 import { useApp } from "@/context/AppContext";
+import { getConditionConfig, getInitials } from "@/lib/utils";
 import {
-  formatPrice,
-  getCategoryLabel,
-  getConditionConfig,
-  getInitials,
-} from "@/lib/utils";
+  formatLocalizedPrice,
+  getLocalizedCategoryLabel,
+  getLocalizedConditionLabel,
+  getLocalizedDepartment,
+  getLocalizedHandoverName,
+} from "@/lib/i18n";
 
 export function ProductDetailModal() {
   const {
+    lang,
+    t,
     selectedProduct,
     setSelectedProduct,
     currentUser,
@@ -44,19 +47,14 @@ export function ProductDetailModal() {
     "none" | "offer" | "reserve"
   >("none");
 
-  // Offer Form State
   const [offerAmount, setOfferAmount] = useState("");
   const [offerNote, setOfferNote] = useState("");
 
-  // Reservation Form State
   const [resHandover, setResHandover] =
     useState<CampusHandoverPoint>("Kütüphane Önü");
-  const [resTime, setResTime] = useState("Yarın Saat 13:00 (Öğle Arası)");
-  const [resNote, setResNote] = useState(
-    "Yarın saat 13:00'te kütüphane önünde teslim alacağım."
-  );
+  const [resTime, setResTime] = useState("");
+  const [resNote, setResNote] = useState("");
 
-  // Q&A Form State
   const [questionText, setQuestionText] = useState("");
   const [replyingToQuestionId, setReplyingToQuestionId] = useState<
     string | null
@@ -87,8 +85,18 @@ export function ProductDetailModal() {
 
   const handleOpenReserve = () => {
     setResHandover(selectedProduct.handoverPoint);
+    const locName = getLocalizedHandoverName(
+      selectedProduct.handoverPoint,
+      lang
+    );
+    setResTime(
+      t("Yarın Saat 13:00 (Öğle Arası)", "Tomorrow 13:00 (Lunch Break)")
+    );
     setResNote(
-      `Yarın saat 13:00'te ${selectedProduct.handoverPoint} noktasında teslim alacağım.`
+      t(
+        `Yarın saat 13:00'te ${locName} noktasında teslim alacağım.`,
+        `I will pick it up tomorrow at 13:00 at ${locName}.`
+      )
     );
     setActiveActionPanel(activeActionPanel === "reserve" ? "none" : "reserve");
   };
@@ -130,7 +138,7 @@ export function ProductDetailModal() {
         <div className="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500">
             <span className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">
-              {getCategoryLabel(selectedProduct.category)}
+              {getLocalizedCategoryLabel(selectedProduct.category, lang)}
             </span>
             {selectedProduct.courseCode && (
               <span className="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold">
@@ -170,7 +178,6 @@ export function ProductDetailModal() {
 
         {/* Scrollable Content */}
         <div className="p-6 sm:p-8 overflow-y-auto space-y-8">
-          {/* 2-Column Product Overview */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
             {/* LEFT COLUMN: Image Gallery */}
             <div className="lg:col-span-6 space-y-3">
@@ -184,25 +191,23 @@ export function ProductDetailModal() {
                   className="w-full h-full object-cover"
                 />
 
-                {/* Status Badge Overlay */}
                 <div className="absolute top-3 left-3">
                   {selectedProduct.status === "available" ? (
                     <span className="px-3 py-1 rounded-full text-xs font-bold bg-emerald-600 text-white shadow-sm">
-                      ● Müsait (Teslime Hazır)
+                      ● {t("Müsait (Teslime Hazır)", "Available (Ready for Pickup)")}
                     </span>
                   ) : selectedProduct.status === "reserved" ? (
                     <span className="px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white shadow-sm">
-                      📌 Rezerve Edildi
+                      📌 {t("Rezerve Edildi", "Reserved")}
                     </span>
                   ) : (
                     <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-white shadow-sm">
-                      ✓ Teslim Edildi
+                      ✓ {t("Teslim Edildi", "Handed Over")}
                     </span>
                   )}
                 </div>
               </div>
 
-              {/* Thumbnails if multiple images */}
               {selectedProduct.images.length > 1 && (
                 <div className="flex items-center gap-2.5">
                   {selectedProduct.images.map((imgUrl, idx) => (
@@ -233,26 +238,32 @@ export function ProductDetailModal() {
                 </div>
                 <div className="text-xs text-emerald-950 leading-relaxed">
                   <span className="font-bold">
-                    Sıfır Kargo & Kampüs İçi Döngüsel Ekonomi (SDG 12):
+                    {t(
+                      "Sıfır Kargo & Kampüs İçi Döngüsel Ekonomi (SDG 12):",
+                      "Zero Shipping & Circular Campus Economy (SDG 12):"
+                    )}
                   </span>{" "}
-                  Bu ürünü Sümer Kampüsü içinde elden teslim alarak hem öğrenci bütçeni korur hem de karbon ayak izini azaltırsın.
+                  {t(
+                    "Bu ürünü Sümer Kampüsü içinde elden teslim alarak hem öğrenci bütçeni korur hem de karbon ayak izini azaltırsın.",
+                    "Picking up this item in person on Sümer Campus saves student money and cuts carbon footprint."
+                  )}
                 </div>
               </div>
             </div>
 
-            {/* RIGHT COLUMN: Title, Price, Seller Card, Handover Point & Primary CTAs */}
+            {/* RIGHT COLUMN: Info & CTAs */}
             <div className="lg:col-span-6 flex flex-col justify-between space-y-5">
               <div className="space-y-4">
-                {/* Title & Price */}
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-2">
                     <span
                       className={`text-xs font-bold px-2.5 py-0.5 rounded-md border ${conditionObj.badgeClass}`}
                     >
-                      Durum: {conditionObj.label}
+                      {t("Durum:", "Condition:")}{" "}
+                      {getLocalizedConditionLabel(conditionObj.id, lang)}
                     </span>
                     <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700">
-                      📍 {selectedProduct.handoverPoint}
+                      📍 {getLocalizedHandoverName(selectedProduct.handoverPoint, lang)}
                     </span>
                   </div>
 
@@ -261,14 +272,18 @@ export function ProductDetailModal() {
                   </h1>
 
                   <div className="mt-3 flex items-center gap-3">
-                    {selectedProduct.isFree || selectedProduct.price === 0 ? (
+                    {isFreeItem ? (
                       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-lg">
                         <Gift className="w-5 h-5 text-emerald-600" />
-                        <span>{selectedProduct.listingType === "borrow" ? "ÖDÜNÇ VERİLİR (İADELİ)" : "ÜCRETSİZ / KAMPÜS BAĞIŞI"}</span>
+                        <span>
+                          {selectedProduct.listingType === "borrow"
+                            ? t("ÖDÜNÇ VERİLİR (İADELİ)", "AVAILABLE TO BORROW")
+                            : t("ÜCRETSİZ / KAMPÜS BAĞIŞI", "FREE / CAMPUS DONATION")}
+                        </span>
                       </div>
                     ) : (
                       <div className="text-3xl font-extrabold text-slate-900">
-                        {formatPrice(selectedProduct.price)}
+                        {formatLocalizedPrice(selectedProduct.price, lang)}
                       </div>
                     )}
                   </div>
@@ -276,9 +291,12 @@ export function ProductDetailModal() {
 
                 {selectedProduct.retailPrice ? (
                   <div className="text-xs text-slate-500">
-                    Tahmini sıfır fiyatı:{" "}
+                    {t("Tahmini sıfır fiyatı:", "Estimated retail price:")}{" "}
                     <strong className="text-slate-700">
-                      {selectedProduct.retailPrice.toLocaleString("tr-TR")} ₺
+                      {selectedProduct.retailPrice.toLocaleString(
+                        lang === "en" ? "en-US" : "tr-TR"
+                      )}{" "}
+                      ₺
                     </strong>
                   </div>
                 ) : null}
@@ -286,7 +304,7 @@ export function ProductDetailModal() {
                 {/* Description */}
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                    Ürün Açıklaması
+                    {t("Ürün Açıklaması", "Description")}
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
                     {selectedProduct.description}
@@ -301,15 +319,19 @@ export function ProductDetailModal() {
                     </div>
                     <div>
                       <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                        Kampüs Teslim Noktası
+                        {t("Kampüs Teslim Noktası", "Campus Handover Spot")}
                       </div>
                       <div className="text-sm font-bold text-slate-900">
-                        AGU Sümer Kampüsü — {selectedProduct.handoverPoint}
+                        {t("AGU Sümer Kampüsü", "AGU Sümer Campus")} —{" "}
+                        {getLocalizedHandoverName(
+                          selectedProduct.handoverPoint,
+                          lang
+                        )}
                       </div>
                     </div>
                   </div>
                   <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200">
-                    Elden Teslim
+                    {t("Elden Teslim", "In-Person")}
                   </span>
                 </div>
 
@@ -326,11 +348,14 @@ export function ProductDetailModal() {
                         </span>
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
                           <ShieldCheck className="w-3 h-3" />
-                          Doğrulanmış AGÜ
+                          {t("Doğrulanmış AGÜ", "Verified AGU")}
                         </span>
                       </div>
                       <div className="text-xs text-slate-300">
-                        {selectedProduct.sellerDepartment}
+                        {getLocalizedDepartment(
+                          selectedProduct.sellerDepartment,
+                          lang
+                        )}
                       </div>
                     </div>
                   </div>
@@ -341,19 +366,22 @@ export function ProductDetailModal() {
                       <span>{selectedProduct.sellerRating.toFixed(1)}</span>
                     </div>
                     <div className="text-[10px] text-slate-400">
-                      Güvenilir Satıcı
+                      {t("Güvenilir Satıcı", "Trusted Student")}
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Reserved Notice if already reserved */}
               {selectedProduct.status === "reserved" && (
                 <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-3 text-xs text-amber-900">
                   <div>
-                    <strong>📌 Bu ürün şu an rezerve edilmiş:</strong>{" "}
-                    {selectedProduct.reservedByName || "Bir öğrenci"} (
-                    {selectedProduct.reservedNote || "Kampüs teslimi bekliyor"})
+                    <strong>
+                      📌 {t("Bu ürün şu an rezerve edilmiş:", "Currently reserved by:")}
+                    </strong>{" "}
+                    {selectedProduct.reservedByName || t("Bir öğrenci", "A student")} (
+                    {selectedProduct.reservedNote ||
+                      t("Kampüs teslimi bekliyor", "Awaiting campus pickup")}
+                    )
                   </div>
                   {isSeller && (
                     <button
@@ -363,25 +391,27 @@ export function ProductDetailModal() {
                       }
                       className="px-2.5 py-1 rounded-lg bg-white border border-amber-300 font-bold text-amber-800 hover:bg-amber-100 shrink-0 cursor-pointer"
                     >
-                      Müsait Yap
+                      {t("Müsait Yap", "Mark Available")}
                     </button>
                   )}
                 </div>
               )}
 
-              {/* TWO PRIMARY ACTION BUTTONS: "Teklif Ver" & "Ayırt / Rezerve Et" */}
+              {/* PRIMARY ACTIONS */}
               <div className="space-y-3 pt-2">
-                {/* Seller's own listing: no buy actions */}
                 {isSeller && (
                   <div className="p-3.5 rounded-2xl bg-slate-100 border border-slate-200 text-xs text-slate-700 flex items-center gap-2">
                     <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>
-                      <strong>Bu senin ilanın.</strong> Teklif ve rezerve taleplerini Profilim → Teklifler & Rezerveler sekmesinden yönetebilirsin.
+                      <strong>{t("Bu senin ilanın.", "This is your listing.")}</strong>{" "}
+                      {t(
+                        "Teklif ve rezerve taleplerini Profilim → Teklifler & Rezerveler sekmesinden yönetebilirsin.",
+                        "Manage incoming offers and reservations in My Profile → Offers & Pickups."
+                      )}
                     </span>
                   </div>
                 )}
 
-                {/* Status badge when someone else's item is not available */}
                 {!isSeller && isUnavailable && (
                   <div
                     className={`p-3 rounded-2xl border text-xs font-bold flex items-center gap-2 ${
@@ -391,10 +421,19 @@ export function ProductDetailModal() {
                     }`}
                   >
                     {isSold
-                      ? "✓ Bu ürün satıldı / teslim edildi — yeni teklif veya rezerve alınmıyor."
+                      ? t(
+                          "✓ Bu ürün satıldı / teslim edildi — yeni teklif veya rezerve alınmıyor.",
+                          "✓ This item has been handed over — offers and reservations are closed."
+                        )
                       : isReservedByMe
-                      ? "📌 Bu ürünü sen rezerve ettin. Satıcı onayını Profilim → Teklifler & Rezerveler'den takip edebilirsin."
-                      : "📌 Bu ürün rezerve edilmiş — şu an yeni teklif veya rezerve alınmıyor."}
+                      ? t(
+                          "📌 Bu ürünü sen rezerve ettin. Satıcı onayını Profilim → Teklifler & Rezerveler'den takip edebilirsin.",
+                          "📌 You reserved this item. Track seller approval in My Profile → Offers & Pickups."
+                        )
+                      : t(
+                          "📌 Bu ürün rezerve edilmiş — şu an yeni teklif veya rezerve alınmıyor.",
+                          "📌 This item is reserved — currently unavailable for new offers."
+                        )}
                   </div>
                 )}
 
@@ -415,12 +454,12 @@ export function ProductDetailModal() {
                       <Tag className="w-4 h-4 text-emerald-600" />
                       <span>
                         {isUnavailable
-                          ? "Teklife Kapalı"
+                          ? t("Teklife Kapalı", "Offers Closed")
                           : isFreeItem
                           ? selectedProduct.listingType === "borrow"
-                            ? "Ödünç Ürün (Teklife Kapalı)"
-                            : "Ücretsiz Ürün (Teklife Kapalı)"
-                          : "Teklif Ver (Fiyat Öner)"}
+                            ? t("Ödünç Ürün (Teklife Kapalı)", "Borrow Item (No Offers)")
+                            : t("Ücretsiz Ürün (Teklife Kapalı)", "Free Item (No Offers)")
+                          : t("Teklif Ver (Fiyat Öner)", "Make an Offer")}
                       </span>
                     </button>
 
@@ -438,15 +477,15 @@ export function ProductDetailModal() {
                       <span>
                         {isUnavailable
                           ? isSold
-                            ? "Satıldı / Teslim Edildi"
-                            : "Rezerve Edildi"
-                          : "Ayırt / Rezerve Et"}
+                            ? t("Satıldı / Teslim Edildi", "Handed Over")
+                            : t("Rezerve Edildi", "Reserved")
+                          : t("Ayırt / Rezerve Et", "Reserve for Pickup")}
                       </span>
                     </button>
                   </div>
                 )}
 
-                {/* POPUP PANEL 1: TEKLİF VER (MAKE AN OFFER) */}
+                {/* POPUP 1: MAKE AN OFFER */}
                 {canAct && activeActionPanel === "offer" && (
                   <form
                     onSubmit={handleOfferSubmit}
@@ -454,7 +493,7 @@ export function ProductDetailModal() {
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-extrabold uppercase tracking-wider text-slate-800">
-                        💸 Satıcıya Fiyat Teklifi Gönder
+                        💸 {t("Satıcıya Fiyat Teklifi Gönder", "Send Price Offer")}
                       </span>
                       <div className="flex items-center gap-1.5">
                         {[0.9, 0.85, 0.75].map((ratio) => {
@@ -478,7 +517,7 @@ export function ProductDetailModal() {
                     <div className="grid sm:grid-cols-3 gap-2.5">
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Teklifin (TL)
+                          {t("Teklifin (TL)", "Your Offer (TL)")}
                         </label>
                         <input
                           type="number"
@@ -491,13 +530,16 @@ export function ProductDetailModal() {
                       </div>
                       <div className="sm:col-span-2">
                         <label className="block text-[11px] font-semibold text-slate-600 mb-1">
-                          Kısa Not (Opsiyonel)
+                          {t("Kısa Not (Opsiyonel)", "Short Note (Optional)")}
                         </label>
                         <input
                           type="text"
                           value={offerNote}
                           onChange={(e) => setOfferNote(e.target.value)}
-                          placeholder="Örn: Bugün kütüphane önünde nakit alabilirim"
+                          placeholder={t(
+                            "Örn: Bugün kütüphane önünde nakit alabilirim",
+                            "e.g. Can pick up today at the library entrance"
+                          )}
                           className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-white"
                         />
                       </div>
@@ -507,34 +549,38 @@ export function ProductDetailModal() {
                       <button
                         type="button"
                         onClick={() => setActiveActionPanel("none")}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600"
+                        className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer"
                       >
-                        İptal
+                        {t("İptal", "Cancel")}
                       </button>
                       <button
                         type="submit"
                         className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold transition-colors cursor-pointer"
                       >
-                        Teklifi Gönder
+                        {t("Teklifi Gönder", "Send Offer")}
                       </button>
                     </div>
                   </form>
                 )}
 
-                {/* POPUP PANEL 2: AYIRT / REZERVE ET (RESERVE FOR CAMPUS PICKUP) */}
+                {/* POPUP 2: RESERVE FOR PICKUP */}
                 {canAct && activeActionPanel === "reserve" && (
                   <form
                     onSubmit={handleReserveSubmit}
                     className="p-4 rounded-2xl bg-emerald-50/80 border-2 border-emerald-500/30 space-y-3 animate-in fade-in duration-150"
                   >
                     <div className="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
-                      📌 Kampüs İçi Teslimat İçin Rezerve Et
+                      📌{" "}
+                      {t(
+                        "Kampüs İçi Teslimat İçin Rezerve Et",
+                        "Reserve for Campus Pickup"
+                      )}
                     </div>
 
                     <div className="grid sm:grid-cols-2 gap-2.5">
                       <div>
                         <label className="block text-[11px] font-semibold text-emerald-900 mb-1">
-                          Buluşma Noktası
+                          {t("Buluşma Noktası", "Meeting Spot")}
                         </label>
                         <select
                           value={resHandover}
@@ -547,21 +593,24 @@ export function ProductDetailModal() {
                         >
                           {CAMPUS_HANDOVER_POINTS.map((pt) => (
                             <option key={pt.id} value={pt.id}>
-                              {pt.id}
+                              {getLocalizedHandoverName(pt.id, lang)}
                             </option>
                           ))}
                         </select>
                       </div>
                       <div>
                         <label className="block text-[11px] font-semibold text-emerald-900 mb-1">
-                          Teslim Günü & Saati
+                          {t("Teslim Günü & Saati", "Pickup Day & Time")}
                         </label>
                         <input
                           type="text"
                           required
                           value={resTime}
                           onChange={(e) => setResTime(e.target.value)}
-                          placeholder="Örn: Yarın saat 13:00"
+                          placeholder={t(
+                            "Örn: Yarın saat 13:00",
+                            "e.g. Tomorrow at 13:00"
+                          )}
                           className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-emerald-300 bg-white text-slate-800"
                         />
                       </div>
@@ -569,14 +618,13 @@ export function ProductDetailModal() {
 
                     <div>
                       <label className="block text-[11px] font-semibold text-emerald-900 mb-1">
-                        Satıcıya Teslimat Notun
+                        {t("Satıcıya Teslimat Notun", "Pickup Note to Seller")}
                       </label>
                       <input
                         type="text"
                         required
                         value={resNote}
                         onChange={(e) => setResNote(e.target.value)}
-                        placeholder="Yarın saat 13:00'te kütüphane önünde alacağım"
                         className="w-full px-3 py-2 text-xs rounded-xl border border-emerald-300 bg-white text-slate-800"
                       />
                     </div>
@@ -585,15 +633,15 @@ export function ProductDetailModal() {
                       <button
                         type="button"
                         onClick={() => setActiveActionPanel("none")}
-                        className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600"
+                        className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 cursor-pointer"
                       >
-                        Vazgeç
+                        {t("Vazgeç", "Cancel")}
                       </button>
                       <button
                         type="submit"
                         className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm cursor-pointer"
                       >
-                        Ürünü Ayırt / Rezerve Et
+                        {t("Ürünü Ayırt / Rezerve Et", "Confirm Reservation")}
                       </button>
                     </div>
                   </form>
@@ -602,7 +650,7 @@ export function ProductDetailModal() {
             </div>
           </div>
 
-          {/* BOTTOM SECTION: PUBLIC Q&A ("ÜRÜN SORULARI - SORU & CEVAP") */}
+          {/* PUBLIC Q&A SECTION */}
           <div className="pt-6 border-t border-slate-200 space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -611,16 +659,19 @@ export function ProductDetailModal() {
                 </div>
                 <div>
                   <h2 className="text-base font-extrabold text-slate-900">
-                    Ürün Soruları — Soru & Cevap ({selectedProduct.questions.length})
+                    {t("Ürün Soruları — Soru & Cevap", "Public Product Q&A")} (
+                    {selectedProduct.questions.length})
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Dolap tarzı herkese açık soru-cevap alanı. Satıcıya ürün veya sınav uygunluğu hakkında soru sorabilirsin.
+                    {t(
+                      "Herkese açık soru-cevap alanı. Satıcıya ürün veya sınav uygunluğu hakkında soru sorabilirsin.",
+                      "Ask public questions about condition, course compatibility, or pickup times."
+                    )}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Ask Question Form */}
             <form
               onSubmit={handleAskQuestion}
               className="flex flex-col sm:flex-row gap-2.5"
@@ -629,7 +680,10 @@ export function ProductDetailModal() {
                 type="text"
                 value={questionText}
                 onChange={(e) => setQuestionText(e.target.value)}
-                placeholder="Satıcıya soru sor (Örn: Casio fx-991EX mi yoksa alt model mi? Sınavda geçerli mi?)"
+                placeholder={t(
+                  "Satıcıya soru sor (Örn: Casio fx-991EX mi? Sınavda geçerli mi?)",
+                  "Ask the seller a question (e.g. Is this allowed in engineering exams?)"
+                )}
                 className="flex-1 px-4 py-3 text-xs sm:text-sm rounded-2xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500"
               />
               <button
@@ -637,15 +691,17 @@ export function ProductDetailModal() {
                 className="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-emerald-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shrink-0 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                <span>Soru Sor</span>
+                <span>{t("Soru Sor", "Ask Question")}</span>
               </button>
             </form>
 
-            {/* Q&A List */}
             <div className="space-y-3">
               {selectedProduct.questions.length === 0 ? (
                 <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/80 text-center text-xs text-slate-500">
-                  Bu ürün için henüz soru sorulmadı. İlk soruyu sen sor!
+                  {t(
+                    "Bu ürün için henüz soru sorulmadı. İlk soruyu sen sor!",
+                    "No questions yet. Be the first to ask!"
+                  )}
                 </div>
               ) : (
                 selectedProduct.questions.map((qa) => (
@@ -653,7 +709,6 @@ export function ProductDetailModal() {
                     key={qa.id}
                     className="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3"
                   >
-                    {/* Buyer Question */}
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-2.5">
                         <div className="w-7 h-7 rounded-lg bg-slate-200 text-slate-700 font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">
@@ -665,7 +720,7 @@ export function ProductDetailModal() {
                               {qa.askerName}
                             </span>
                             <span className="text-[11px] text-slate-500">
-                              ({qa.askerDepartment})
+                              ({getLocalizedDepartment(qa.askerDepartment, lang)})
                             </span>
                             <span className="text-[10px] text-slate-400">
                               • {qa.createdAt}
@@ -687,12 +742,11 @@ export function ProductDetailModal() {
                           }
                           className="text-xs font-bold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 shrink-0 cursor-pointer"
                         >
-                          Satıcı Olarak Cevapla
+                          {t("Satıcı Olarak Cevapla", "Reply as Seller")}
                         </button>
                       )}
                     </div>
 
-                    {/* Seller Reply with "Satıcı" Badge */}
                     {qa.answer && (
                       <div className="ml-6 sm:ml-9 p-3.5 rounded-xl bg-white border border-emerald-200/90 shadow-sm">
                         <div className="flex items-center gap-2 mb-1">
@@ -701,7 +755,7 @@ export function ProductDetailModal() {
                           </span>
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
                             <UserCheck className="w-3 h-3" />
-                            Satıcı
+                            {t("Satıcı", "Seller")}
                           </span>
                           {qa.answeredAt && (
                             <span className="text-[10px] text-slate-400">
@@ -715,7 +769,6 @@ export function ProductDetailModal() {
                       </div>
                     )}
 
-                    {/* Reply Input if Seller clicks reply */}
                     {replyingToQuestionId === qa.id && !qa.answer && isSeller && (
                       <form
                         onSubmit={(e) => handleAnswerSubmit(e, qa.id)}
@@ -726,14 +779,17 @@ export function ProductDetailModal() {
                           required
                           value={answerText}
                           onChange={(e) => setAnswerText(e.target.value)}
-                          placeholder="Satıcı yanıtınızı yazın..."
+                          placeholder={t(
+                            "Satıcı yanıtınızı yazın...",
+                            "Write your seller reply..."
+                          )}
                           className="flex-1 px-3 py-2 text-xs rounded-xl border border-emerald-300 bg-white"
                         />
                         <button
                           type="submit"
                           className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer"
                         >
-                          Yanıtla
+                          {t("Yanıtla", "Reply")}
                         </button>
                       </form>
                     )}

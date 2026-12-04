@@ -3,7 +3,6 @@
 import React, { useRef, useState } from "react";
 import {
   Camera,
-  CheckCircle2,
   GraduationCap,
   Sparkles,
   Upload,
@@ -11,12 +10,13 @@ import {
   X,
 } from "lucide-react";
 import { AGU_DEPARTMENTS, APP_NAME } from "@/lib/constants";
+import { getLocalizedDepartment } from "@/lib/i18n";
 import { useApp } from "@/context/AppContext";
 import { getInitials } from "@/lib/utils";
 import { compressImage } from "@/lib/image";
 
 export function OnboardingModal() {
-  const { currentUser, isOnboardingOpen, completeOnboarding } = useApp();
+  const { lang, t, currentUser, isOnboardingOpen, completeOnboarding } = useApp();
 
   const [fullName, setFullName] = useState(currentUser?.fullName || "");
   const [department, setDepartment] = useState(
@@ -35,21 +35,31 @@ export function OnboardingModal() {
     e.target.value = "";
     if (!file) return;
     try {
-      // Canvas compression keeps the avatar small for Firestore
       setAvatarUrl(await compressImage(file, 400));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Görsel yüklenemedi.");
+      setError(
+        err instanceof Error
+          ? err.message
+          : t("Görsel yüklenemedi.", "Failed to load image.")
+      );
     }
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!fullName.trim() || fullName.trim().length < 3) {
-      setError("Lütfen adınızı ve soyadınızı eksiksiz girin.");
+      setError(
+        t(
+          "Lütfen adınızı ve soyadınızı eksiksiz girin.",
+          "Please enter your full name."
+        )
+      );
       return;
     }
     if (!department) {
-      setError("Lütfen AGÜ bölümünüzü seçin.");
+      setError(
+        t("Lütfen AGÜ bölümünüzü seçin.", "Please select your AGU department.")
+      );
       return;
     }
     completeOnboarding(fullName, department, avatarUrl);
@@ -62,16 +72,21 @@ export function OnboardingModal() {
         <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 p-6 text-white relative">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>Adım 2/2 • Kampüs Profil Kurulumu</span>
+            <span>
+              {t("Adım 2/2 • Kampüs Profil Kurulumu", "Step 2/2 • Campus Profile Setup")}
+            </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-bold">
-            {APP_NAME} Profilini Tamamla 🎓
+            {t(`${APP_NAME} Profilini Tamamla 🎓`, `Complete Your ${APP_NAME} Profile 🎓`)}
           </h2>
           <p className="text-xs sm:text-sm text-slate-300 mt-1">
             <span className="font-semibold text-emerald-300">
               {currentUser.email}
             </span>{" "}
-            adresin doğrulandı. Kampüs arkadaşlarının seni tanıması için bilgilerini tamamla.
+            {t(
+              "adresin doğrulandı. Kampüs arkadaşlarının seni tanıması için bilgilerini tamamla.",
+              "is verified. Complete your details so campus peers can recognize you."
+            )}
           </p>
         </div>
 
@@ -83,28 +98,28 @@ export function OnboardingModal() {
                 <div className="w-20 h-20 rounded-2xl overflow-hidden border-2 border-emerald-500 shadow-md">
                   <img
                     src={avatarUrl}
-                    alt="Profil"
+                    alt={t("Profil", "Profile")}
                     className="w-full h-full object-cover"
                   />
                   <button
                     type="button"
                     onClick={() => setAvatarUrl(undefined)}
-                    className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center shadow"
-                    title="Fotoğrafı Kaldır"
+                    className="absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center shadow cursor-pointer"
+                    title={t("Fotoğrafı Kaldır", "Remove Photo")}
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
               ) : (
                 <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-bold text-2xl flex items-center justify-center shadow-md shadow-emerald-600/20 border-2 border-white">
-                  {getInitials(fullName || "AGÜ")}
+                  {getInitials(fullName || "AGU")}
                 </div>
               )}
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white flex items-center justify-center shadow-md transition-colors cursor-pointer"
-                title="Fotoğraf Yükle"
+                title={t("Fotoğraf Yükle", "Upload Photo")}
               >
                 <Camera className="w-4 h-4" />
               </button>
@@ -112,13 +127,16 @@ export function OnboardingModal() {
 
             <div className="text-center sm:text-left flex-1">
               <div className="text-sm font-semibold text-slate-900">
-                Profil Fotoğrafı{" "}
+                {t("Profil Fotoğrafı", "Profile Photo")}{" "}
                 <span className="text-xs font-normal text-slate-400">
-                  (İsteğe Bağlı)
+                  ({t("İsteğe Bağlı", "Optional")})
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-0.5 mb-2.5">
-                Fotoğraf yüklemezsen baş harflerinden oluşan otomatik AGÜ rozeti kullanılır.
+                {t(
+                  "Fotoğraf yüklemezsen baş harflerinden oluşan otomatik AGÜ rozeti kullanılır.",
+                  "If you skip uploading, a neat default avatar with your initials will be used."
+                )}
               </p>
               <input
                 ref={fileInputRef}
@@ -133,7 +151,9 @@ export function OnboardingModal() {
                 className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
               >
                 <Upload className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Bilgisayardan Fotoğraf Seç</span>
+                <span>
+                  {t("Bilgisayardan Fotoğraf Seç", "Choose Photo from Device")}
+                </span>
               </button>
             </div>
           </div>
@@ -144,7 +164,7 @@ export function OnboardingModal() {
               htmlFor="onboard-fullname"
               className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5"
             >
-              Ad Soyad <span className="text-rose-500">*</span>
+              {t("Ad Soyad", "Full Name")} <span className="text-rose-500">*</span>
             </label>
             <input
               id="onboard-fullname"
@@ -155,7 +175,7 @@ export function OnboardingModal() {
                 setFullName(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="Örn: Caner Yılmaz"
+              placeholder={t("Örn: Caner Yılmaz", "e.g. Caner Yılmaz")}
               className="w-full px-4 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all"
             />
           </div>
@@ -166,7 +186,8 @@ export function OnboardingModal() {
               htmlFor="onboard-department"
               className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5"
             >
-              Bölüm (Fakülte / Program) <span className="text-rose-500">*</span>
+              {t("Bölüm (Fakülte / Program)", "Department / Program")}{" "}
+              <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
               <GraduationCap className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -178,7 +199,7 @@ export function OnboardingModal() {
               >
                 {AGU_DEPARTMENTS.map((dept) => (
                   <option key={dept} value={dept}>
-                    {dept}
+                    {getLocalizedDepartment(dept, lang)}
                   </option>
                 ))}
               </select>
@@ -198,7 +219,12 @@ export function OnboardingModal() {
               className="w-full py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <UserCheck className="w-4 h-4" />
-              <span>Profilimi Kaydet ve Kampüse Başla</span>
+              <span>
+                {t(
+                  "Profilimi Kaydet ve Kampüse Başla",
+                  "Save Profile & Enter Campus"
+                )}
+              </span>
             </button>
           </div>
         </form>

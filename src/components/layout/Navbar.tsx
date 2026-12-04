@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   Bell,
   ChevronDown,
+  Globe,
   Leaf,
   LogOut,
   MessageSquare,
@@ -13,17 +14,20 @@ import {
   Recycle,
   Search,
   ShoppingBag,
-  Sparkles,
   Tag,
   User as UserIcon,
   X,
 } from "lucide-react";
 import { APP_NAME, CAMPUS_BADGE } from "@/lib/constants";
+import { getLocalizedDepartment } from "@/lib/i18n";
 import { useApp } from "@/context/AppContext";
 import { getInitials } from "@/lib/utils";
 
 export function Navbar() {
   const {
+    lang,
+    toggleLang,
+    t,
     isFirestoreConnected,
     currentUser,
     activeMainTab,
@@ -50,7 +54,6 @@ export function Navbar() {
   const notifRef = useRef<HTMLDivElement>(null);
   const profileRef = useRef<HTMLDivElement>(null);
 
-  // Close popovers on outside click
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
       if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
@@ -66,7 +69,6 @@ export function Navbar() {
 
   if (!currentUser) return null;
 
-  // Only the logged-in user's own notifications & messages
   const myNotifications = notifications.filter(
     (n) => n.userId === currentUser.id
   );
@@ -88,9 +90,9 @@ export function Navbar() {
     <>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-[72px] flex items-center justify-between gap-3 lg:gap-6">
+          <div className="h-[72px] flex items-center justify-between gap-2.5 lg:gap-4">
             {/* 1. LEFT: [APP_NAME] Logo & Campus Badge */}
-            <div className="flex items-center gap-3 shrink-0">
+            <div className="flex items-center gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => {
@@ -103,7 +105,7 @@ export function Navbar() {
                   <Recycle className="w-5 h-5 stroke-[2.3]" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <span className="text-lg font-extrabold tracking-tight text-slate-900">
                       {APP_NAME}
                     </span>
@@ -111,15 +113,18 @@ export function Navbar() {
                       {CAMPUS_BADGE}
                     </span>
                     <span
-                      className={`hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      className={`hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                         isFirestoreConnected
                           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                           : "bg-amber-50 text-amber-700 border-amber-200"
                       }`}
                       title={
                         isFirestoreConnected
-                          ? "Firebase Cloud Firestore (hand2hand-agu) canlı bağlı"
-                          : "Firebase konsolundan Firestore Database'i (Test Mode) aktif ettiğinizde otomatik yeşile döner"
+                          ? t(
+                              "Firebase Cloud Firestore canlı bağlı",
+                              "Firebase Cloud Firestore live connected"
+                            )
+                          : t("Bağlanıyor...", "Connecting...")
                       }
                     >
                       <span
@@ -129,11 +134,16 @@ export function Navbar() {
                             : "bg-amber-500"
                         }`}
                       />
-                      {isFirestoreConnected ? "Firebase Canlı" : "Firebase Bekleniyor"}
+                      {isFirestoreConnected
+                        ? t("Canlı", "Live")
+                        : t("Bağlanıyor", "Connecting")}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 hidden xl:block">
-                    SDG 4 & SDG 12 Kampüs Pazaryeri
+                    {t(
+                      "SDG 4 & SDG 12 Kampüs Pazaryeri",
+                      "SDG 4 & SDG 12 Campus Marketplace"
+                    )}
                   </p>
                 </div>
               </button>
@@ -144,7 +154,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setActiveMainTab("vitrin")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs lg:text-sm font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs lg:text-sm font-semibold transition-all cursor-pointer ${
                   activeMainTab === "vitrin"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-200/60"
                     : "text-slate-600 hover:text-slate-900"
@@ -157,7 +167,7 @@ export function Navbar() {
                       : "text-slate-500"
                   }`}
                 />
-                <span>🛍️ Vitrin</span>
+                <span>🛍️ {t("Vitrin", "Marketplace")}</span>
                 <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">
                   {products.length}
                 </span>
@@ -166,7 +176,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setActiveMainTab("wishboard")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs lg:text-sm font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs lg:text-sm font-semibold transition-all cursor-pointer ${
                   activeMainTab === "wishboard"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-200/60"
                     : "text-slate-600 hover:text-slate-900"
@@ -179,27 +189,30 @@ export function Navbar() {
                       : "text-slate-500"
                   }`}
                 />
-                <span>📌 İhtiyaç Panosu</span>
+                <span>📌 {t("İhtiyaç Panosu", "Wishboard")}</span>
               </button>
             </nav>
 
             {/* 3. CENTER: Global Search Bar */}
-            <div className="flex-1 max-w-md hidden sm:block">
+            <div className="flex-1 max-w-sm hidden sm:block">
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Lab önlüğü, hesap makinesi, ders kitabı ara..."
+                  placeholder={t(
+                    "Lab önlüğü, hesap makinesi, ders kitabı ara...",
+                    "Search lab coats, calculators, textbooks..."
+                  )}
                   className="w-full pl-10 pr-8 py-2.5 text-xs lg:text-sm rounded-xl bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200/80 focus:border-emerald-500 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-md"
-                    title="Aramayı Temizle"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-md cursor-pointer"
+                    title={t("Aramayı Temizle", "Clear Search")}
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -208,7 +221,18 @@ export function Navbar() {
             </div>
 
             {/* 4. RIGHT: Action & User Area */}
-            <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
+              {/* Language Switcher Pill (TR / EN) */}
+              <button
+                type="button"
+                onClick={toggleLang}
+                className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 border border-slate-200/80 text-xs font-extrabold transition-colors cursor-pointer"
+                title={t("Switch to English", "Türkçe'ye Geç")}
+              >
+                <Globe className="w-3.5 h-3.5 text-emerald-600" />
+                <span>{lang === "tr" ? "EN" : "TR"}</span>
+              </button>
+
               {/* Primary CTA Button: "+ İlan Ekle" */}
               <button
                 type="button"
@@ -217,21 +241,23 @@ export function Navbar() {
                     activeMainTab === "wishboard" ? "need" : "product"
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-xs sm:text-sm shadow-sm shadow-emerald-600/20 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-xs sm:text-sm shadow-sm shadow-emerald-600/20 transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
-                <span>İlan Ekle</span>
+                <span>{t("İlan Ekle", "Post")}</span>
               </button>
 
               {/* Campus Impact panel */}
               <button
                 type="button"
                 onClick={openImpact}
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors cursor-pointer"
-                title="Kampüs Etkisi (Impact)"
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors cursor-pointer"
+                title={t("Kampüs Etkisi (Impact)", "Campus Impact")}
               >
                 <Leaf className="w-4 h-4" />
-                <span className="hidden xl:inline">Kampüs Etkisi</span>
+                <span className="hidden xl:inline">
+                  {t("Etki", "Impact")}
+                </span>
               </button>
 
               {/* Notifications / Offers Bell Icon */}
@@ -243,7 +269,10 @@ export function Navbar() {
                     setIsProfileOpen(false);
                   }}
                   className="relative p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 border border-slate-200/80 transition-colors cursor-pointer"
-                  title="Bildirimler, Teklifler ve Mesajlar"
+                  title={t(
+                    "Bildirimler, Teklifler ve Mesajlar",
+                    "Notifications, Offers & Messages"
+                  )}
                 >
                   <Bell className="w-4 h-4 sm:w-5 sm:h-5" />
                   {unreadCount > 0 && (
@@ -259,10 +288,13 @@ export function Navbar() {
                     <div className="p-3.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
                       <div>
                         <h3 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                          Bildirimler & Teklifler
+                          {t("Bildirimler & Teklifler", "Notifications & Offers")}
                         </h3>
                         <p className="text-[11px] text-slate-500">
-                          Teklif, rezervasyon ve ihtiyaç yanıtların
+                          {t(
+                            "Teklif, rezervasyon ve ihtiyaç yanıtların",
+                            "Your offers, reservations, and wishboard replies"
+                          )}
                         </p>
                       </div>
                       {unreadCount > 0 && (
@@ -271,7 +303,7 @@ export function Navbar() {
                           onClick={markAllNotificationsRead}
                           className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 cursor-pointer"
                         >
-                          Tümünü Okundu İşaretle
+                          {t("Tümünü Okundu İşaretle", "Mark all read")}
                         </button>
                       )}
                     </div>
@@ -279,7 +311,10 @@ export function Navbar() {
                     <div className="max-h-80 overflow-y-auto divide-y divide-slate-100">
                       {myNotifications.length === 0 ? (
                         <div className="p-6 text-center text-xs text-slate-400">
-                          Henüz yeni bildiriminiz bulunmuyor.
+                          {t(
+                            "Henüz yeni bildiriminiz bulunmuyor.",
+                            "No new notifications yet."
+                          )}
                         </div>
                       ) : (
                         myNotifications.map((notif) => (
@@ -336,7 +371,8 @@ export function Navbar() {
                         }}
                         className="py-1.5 px-2.5 rounded-lg bg-white hover:bg-emerald-50 text-xs font-semibold text-slate-700 hover:text-emerald-700 border border-slate-200 transition-colors cursor-pointer"
                       >
-                        Teklif & Rezerveler ({pendingIncomingOffersCount + pendingIncomingResCount})
+                        {t("Teklif & Rezerveler", "Offers & Pickups")} (
+                        {pendingIncomingOffersCount + pendingIncomingResCount})
                       </button>
                       <button
                         type="button"
@@ -346,7 +382,7 @@ export function Navbar() {
                         }}
                         className="py-1.5 px-2.5 rounded-lg bg-white hover:bg-emerald-50 text-xs font-semibold text-slate-700 hover:text-emerald-700 border border-slate-200 transition-colors cursor-pointer"
                       >
-                        Mesajlarım ({myMessagesCount})
+                        {t("Mesajlarım", "Messages")} ({myMessagesCount})
                       </button>
                     </div>
                   </div>
@@ -374,12 +410,14 @@ export function Navbar() {
                       {getInitials(currentUser.fullName)}
                     </div>
                   )}
-                  <div className="hidden lg:block text-left max-w-[130px]">
+                  <div className="hidden lg:block text-left max-w-[115px]">
                     <div className="text-xs font-bold text-slate-900 truncate">
-                      {currentUser.fullName || "AGÜ Öğrencisi"}
+                      {currentUser.fullName || t("AGÜ Öğrencisi", "AGU Student")}
                     </div>
                     <div className="text-[10px] text-slate-500 truncate">
-                      {currentUser.department || "Bölüm Seçilmedi"}
+                      {currentUser.department
+                        ? getLocalizedDepartment(currentUser.department, lang)
+                        : t("Bölüm Seçilmedi", "No Department")}
                     </div>
                   </div>
                   <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
@@ -393,7 +431,7 @@ export function Navbar() {
                         {currentUser.fullName}
                       </div>
                       <div className="text-[11px] text-emerald-700 font-medium">
-                        {currentUser.department}
+                        {getLocalizedDepartment(currentUser.department, lang)}
                       </div>
                       <div className="text-[11px] text-slate-400 truncate mt-0.5">
                         {currentUser.email}
@@ -411,7 +449,7 @@ export function Navbar() {
                       >
                         <span className="flex items-center gap-2.5">
                           <UserIcon className="w-4 h-4 text-emerald-600" />
-                          Profilim & Ayarlar
+                          {t("Profilim & Ayarlar", "My Profile & Settings")}
                         </span>
                       </button>
 
@@ -425,7 +463,7 @@ export function Navbar() {
                       >
                         <span className="flex items-center gap-2.5">
                           <ShoppingBag className="w-4 h-4 text-emerald-600" />
-                          Vitrin İlanlarım
+                          {t("Vitrin İlanlarım", "My Marketplace Listings")}
                         </span>
                       </button>
 
@@ -439,7 +477,7 @@ export function Navbar() {
                       >
                         <span className="flex items-center gap-2.5">
                           <Leaf className="w-4 h-4 text-emerald-600" />
-                          Kampüs Etkisi
+                          {t("Kampüs Etkisi", "Campus Impact")}
                         </span>
                       </button>
 
@@ -453,7 +491,7 @@ export function Navbar() {
                       >
                         <span className="flex items-center gap-2.5">
                           <Package className="w-4 h-4 text-emerald-600" />
-                          İhtiyaç İlanlarım
+                          {t("İhtiyaç İlanlarım", "My Need Requests")}
                         </span>
                       </button>
 
@@ -467,7 +505,7 @@ export function Navbar() {
                       >
                         <span className="flex items-center gap-2.5">
                           <Tag className="w-4 h-4 text-emerald-600" />
-                          Tekliflerim & Rezervelerim
+                          {t("Tekliflerim & Rezervelerim", "My Offers & Pickups")}
                         </span>
                         {pendingIncomingOffersCount + pendingIncomingResCount >
                           0 && (
@@ -488,7 +526,7 @@ export function Navbar() {
                       >
                         <span className="flex items-center gap-2.5">
                           <MessageSquare className="w-4 h-4 text-emerald-600" />
-                          Mesajlarım ("Bende Var")
+                          {t('Mesajlarım ("Bende Var")', "My Messages")}
                         </span>
                         {unreadMessagesCount > 0 && (
                           <span className="px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">
@@ -508,7 +546,7 @@ export function Navbar() {
                         className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
                       >
                         <LogOut className="w-4 h-4" />
-                        <span>Çıkış Yap</span>
+                        <span>{t("Çıkış Yap", "Log Out")}</span>
                       </button>
                     </div>
                   </div>
@@ -523,24 +561,26 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setActiveMainTab("vitrin")}
-                className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 ${
+                className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
                   activeMainTab === "vitrin"
                     ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-600"
                 }`}
               >
-                <span>🛍️ Vitrin ({products.length})</span>
+                <span>
+                  🛍️ {t("Vitrin", "Marketplace")} ({products.length})
+                </span>
               </button>
               <button
                 type="button"
                 onClick={() => setActiveMainTab("wishboard")}
-                className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 ${
+                className={`py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer ${
                   activeMainTab === "wishboard"
                     ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-600"
                 }`}
               >
-                <span>📌 İhtiyaç Panosu</span>
+                <span>📌 {t("İhtiyaç Panosu", "Wishboard")}</span>
               </button>
             </div>
 
@@ -550,7 +590,10 @@ export function Navbar() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Lab önlüğü, hesap makinesi, ders kitabı ara..."
+                placeholder={t(
+                  "Lab önlüğü, hesap makinesi, ders kitabı ara...",
+                  "Search lab coats, calculators, textbooks..."
+                )}
                 className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900"
               />
               {searchQuery && (
@@ -578,7 +621,7 @@ export function Navbar() {
         className="md:hidden fixed bottom-5 right-5 z-30 flex items-center gap-2 px-4 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xl shadow-emerald-600/30 border border-emerald-400/30 cursor-pointer"
       >
         <Plus className="w-4 h-4 stroke-[2.5]" />
-        <span>+ İlan Ekle</span>
+        <span>{t("+ İlan Ekle", "+ Post Item")}</span>
       </button>
     </>
   );

@@ -6,6 +6,7 @@ import {
   BookOpen,
   CheckCircle2,
   FlaskConical,
+  Globe,
   GraduationCap,
   Leaf,
   Lock,
@@ -20,12 +21,12 @@ import {
   AGU_EMAIL_REGEX,
   APP_NAME,
   CAMPUS_BADGE,
-  SDG_GOALS,
 } from "@/lib/constants";
+import { getLocalizedSdgGoals } from "@/lib/i18n";
 import { useApp } from "@/context/AppContext";
 
 export function AuthScreen() {
-  const { loginWithAguEmail, registerWithAguEmail } = useApp();
+  const { lang, setLang, t, loginWithAguEmail, registerWithAguEmail } = useApp();
 
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
@@ -34,10 +35,11 @@ export function AuthScreen() {
 
   const trimmedEmail = email.trim();
   const isValidAguEmail = AGU_EMAIL_REGEX.test(trimmedEmail);
+  const sdgGoals = getLocalizedSdgGoals(lang);
 
   const handleAutoAppendDomain = () => {
     if (!trimmedEmail) {
-      setEmail("ogrenci.adi@agu.edu.tr");
+      setEmail(lang === "en" ? "student.name@agu.edu.tr" : "ogrenci.adi@agu.edu.tr");
       return;
     }
     const base = trimmedEmail.split("@")[0];
@@ -51,13 +53,21 @@ export function AuthScreen() {
 
     if (!AGU_EMAIL_REGEX.test(trimmedEmail)) {
       setError(
-        `Lütfen geçerli bir ${ALLOWED_EMAIL_DOMAIN} e-posta adresi girin (Örn: ad.soyad@agu.edu.tr).`
+        t(
+          `Lütfen geçerli bir ${ALLOWED_EMAIL_DOMAIN} e-posta adresi girin (Örn: ad.soyad@agu.edu.tr).`,
+          `Please enter a valid ${ALLOWED_EMAIL_DOMAIN} email address (e.g. name.surname@agu.edu.tr).`
+        )
       );
       return;
     }
 
     if (password.length < 6) {
-      setError("Şifreniz en az 6 karakter olmalıdır.");
+      setError(
+        t(
+          "Şifreniz en az 6 karakter olmalıdır.",
+          "Your password must be at least 6 characters long."
+        )
+      );
       return;
     }
 
@@ -94,7 +104,10 @@ export function AuthScreen() {
                 </span>
               </div>
               <p className="text-xs text-slate-400">
-                Abdullah Gül Üniversitesi Kampüs İçi Paylaşım Platformu
+                {t(
+                  "Abdullah Gül Üniversitesi Kampüs İçi Paylaşım Platformu",
+                  "Abdullah Gül University Campus Sharing Platform"
+                )}
               </p>
             </div>
           </div>
@@ -102,7 +115,10 @@ export function AuthScreen() {
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800/90 text-slate-200 border border-slate-700">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              Sadece @agu.edu.tr Öğrencilerine Özel
+              {t(
+                "Sadece @agu.edu.tr Öğrencilerine Özel",
+                "Exclusively for @agu.edu.tr Students"
+              )}
             </span>
           </div>
         </div>
@@ -111,28 +127,56 @@ export function AuthScreen() {
         <div className="relative z-10 my-10 lg:my-0 max-w-2xl">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-6">
             <Leaf className="w-3.5 h-3.5" />
-            <span>Sürdürülebilir Kampüs Ekonomisi • Kargosuz Elden Teslim</span>
+            <span>
+              {t(
+                "Sürdürülebilir Kampüs Ekonomisi • Kargosuz Elden Teslim",
+                "Sustainable Campus Economy • Zero-Shipping Handover"
+              )}
+            </span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15] text-white mb-6">
-            Dönemlik eşyalarını çöpe değil,{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
-              kampüs arkadaşına
-            </span>{" "}
-            devret.
+            {lang === "en" ? (
+              <>
+                Pass your semester gear to a{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
+                  campus peer
+                </span>
+                , not the landfill.
+              </>
+            ) : (
+              <>
+                Dönemlik eşyalarını çöpe değil,{" "}
+                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
+                  kampüs arkadaşına
+                </span>{" "}
+                devret.
+              </>
+            )}
           </h1>
 
           <p className="text-slate-300 text-base sm:text-lg leading-relaxed mb-8">
-            <strong>{APP_NAME}</strong>; laboratuvar önlüğünden bilimsel hesap
-            makinesine, Calculus kitaplarından Arduino proje setlerine kadar
-            tüm akademik ihtiyaçlarını Sümer Kampüsü içinde güvenle alıp
-            satabileceğin, ücretsiz paylaşabileceğin veya ödünç bulabileceğin
-            kapalı devre öğrenci pazaryeridir.
+            {lang === "en" ? (
+              <>
+                <strong>{APP_NAME}</strong> is a closed-circuit student
+                marketplace at Sümer Campus where you can safely buy, sell,
+                donate, or borrow academic essentials — from lab coats and
+                scientific calculators to Calculus textbooks and Arduino kits.
+              </>
+            ) : (
+              <>
+                <strong>{APP_NAME}</strong>; laboratuvar önlüğünden bilimsel
+                hesap makinesine, Calculus kitaplarından Arduino proje setlerine
+                kadar tüm akademik ihtiyaçlarını Sümer Kampüsü içinde güvenle
+                alıp satabileceğin, ücretsiz paylaşabileceğin veya ödünç
+                bulabileceğin kapalı devre öğrenci pazaryeridir.
+              </>
+            )}
           </p>
 
           {/* SDG Alignment Cards */}
           <div className="grid sm:grid-cols-2 gap-4 mb-8">
-            {SDG_GOALS.map((sdg) => (
+            {sdgGoals.map((sdg) => (
               <div
                 key={sdg.code}
                 className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/80 backdrop-blur-sm hover:border-emerald-500/40 transition-colors"
@@ -161,9 +205,11 @@ export function AuthScreen() {
                 <BookOpen className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-sm font-bold text-white">Vitrin & Bağış</div>
+                <div className="text-sm font-bold text-white">
+                  {t("Vitrin & Bağış", "Marketplace & Free")}
+                </div>
                 <div className="text-xs text-slate-400">
-                  Sat veya Ücretsiz Paylaş
+                  {t("Sat veya Ücretsiz Paylaş", "Sell, Donate, or Lend")}
                 </div>
               </div>
             </div>
@@ -172,9 +218,11 @@ export function AuthScreen() {
                 <FlaskConical className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-sm font-bold text-white">İhtiyaç Panosu</div>
+                <div className="text-sm font-bold text-white">
+                  {t("İhtiyaç Panosu", "Wishboard")}
+                </div>
                 <div className="text-xs text-slate-400">
-                  Acil Lab & Ders Malzemesi Bul
+                  {t("Acil Lab & Ders Malzemesi Bul", "Find Urgent Lab & Study Gear")}
                 </div>
               </div>
             </div>
@@ -183,9 +231,11 @@ export function AuthScreen() {
                 <MapPin className="w-4 h-4" />
               </div>
               <div>
-                <div className="text-sm font-bold text-white">Sümer Kampüsü</div>
+                <div className="text-sm font-bold text-white">
+                  {t("Sümer Kampüsü", "Sümer Campus")}
+                </div>
                 <div className="text-xs text-slate-400">
-                  Kütüphane & Çelik Kafe Teslim
+                  {t("Kütüphane & Çelik Kafe Teslim", "Library & Çelik Cafe Pickup")}
                 </div>
               </div>
             </div>
@@ -194,35 +244,84 @@ export function AuthScreen() {
 
         {/* Bottom Footer Stats */}
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400 pt-6 border-t border-slate-800/80">
-          <span>© 2026 {APP_NAME} • Abdullah Gül Üniversitesi Öğrenci Girişimi</span>
+          <span>
+            © 2026 {APP_NAME} •{" "}
+            {t(
+              "Abdullah Gül Üniversitesi Öğrenci Girişimi",
+              "Abdullah Gül University Student Initiative"
+            )}
+          </span>
           <div className="flex items-center gap-4">
             <span className="text-emerald-400 font-medium">
-              ⚡ Sıfır Kargo Maliyeti
+              ⚡ {t("Sıfır Kargo Maliyeti", "Zero Shipping Cost")}
             </span>
             <span>•</span>
-            <span>🌱 %100 Kampüs İçi Döngüsel Ekonomi</span>
+            <span>
+              🌱{" "}
+              {t(
+                "%100 Kampüs İçi Döngüsel Ekonomi",
+                "100% Circular Campus Economy"
+              )}
+            </span>
           </div>
         </div>
       </div>
 
       {/* RIGHT SIDE: AUTH FORM WITH TAB SWITCHER */}
-      <div className="lg:col-span-5 flex items-center justify-center p-6 sm:p-10 lg:p-12 bg-white">
-        <div className="w-full max-w-md space-y-6">
+      <div className="lg:col-span-5 flex flex-col justify-between p-6 sm:p-10 lg:p-12 bg-white">
+        {/* Top-Right Language Switcher */}
+        <div className="flex justify-end mb-4">
+          <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <Globe className="w-3.5 h-3.5 text-slate-500 ml-1.5 mr-0.5" />
+            <button
+              type="button"
+              onClick={() => setLang("tr")}
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                lang === "tr"
+                  ? "bg-white text-slate-900 shadow-sm"
+                  : "text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              TR
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang("en")}
+              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                lang === "en"
+                  ? "bg-white text-emerald-700 shadow-sm"
+                  : "text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              EN
+            </button>
+          </div>
+        </div>
+
+        <div className="w-full max-w-md mx-auto my-auto space-y-6">
           {/* Header */}
           <div className="text-center lg:text-left">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full mb-3">
               <GraduationCap className="w-3.5 h-3.5" />
-              <span>AGÜ Öğrenci Doğrulama Sistemi</span>
+              <span>
+                {t("AGÜ Öğrenci Doğrulama Sistemi", "AGU Student Verification")}
+              </span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
               {mode === "login"
-                ? `${APP_NAME}'e Giriş Yap`
-                : "Yeni Kampüs Hesabı Oluştur"}
+                ? t(`${APP_NAME}'e Giriş Yap`, `Sign in to ${APP_NAME}`)
+                : t("Yeni Kampüs Hesabı Oluştur", "Create Campus Account")}
             </h2>
             <p className="text-sm text-slate-500 mt-1.5">
               {mode === "login"
-                ? "Kurumsal @agu.edu.tr öğrenci e-postanla vitrine ve ihtiyaç panosuna eriş."
-                : "E-posta onay linki beklemeden @agu.edu.tr adresinle saniyeler içinde kayıt ol."}
+                ? t(
+                    "Kurumsal @agu.edu.tr öğrenci e-postanla vitrine ve ihtiyaç panosuna eriş.",
+                    "Access the campus marketplace and wishboard with your @agu.edu.tr email."
+                  )
+                : t(
+                    "E-posta onay linki beklemeden @agu.edu.tr adresinle saniyeler içinde kayıt ol.",
+                    "Sign up in seconds using your @agu.edu.tr email — no waiting for email links."
+                  )}
             </p>
           </div>
 
@@ -234,13 +333,13 @@ export function AuthScreen() {
                 setMode("login");
                 setError(null);
               }}
-              className={`py-2.5 text-sm font-semibold rounded-lg transition-all ${
+              className={`py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
                 mode === "login"
                   ? "bg-white text-slate-900 shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              Giriş Yap
+              {t("Giriş Yap", "Log In")}
             </button>
             <button
               type="button"
@@ -248,13 +347,13 @@ export function AuthScreen() {
                 setMode("register");
                 setError(null);
               }}
-              className={`py-2.5 text-sm font-semibold rounded-lg transition-all ${
+              className={`py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
                 mode === "register"
                   ? "bg-white text-emerald-700 shadow-sm"
                   : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              Kayıt Ol
+              {t("Kayıt Ol", "Register")}
             </button>
           </div>
 
@@ -266,7 +365,7 @@ export function AuthScreen() {
                   htmlFor="agu-email"
                   className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
                 >
-                  AGÜ Öğrenci E-Postası
+                  {t("AGÜ Öğrenci E-Postası", "AGU Student Email")}
                 </label>
                 {trimmedEmail.length > 0 && (
                   <span
@@ -277,10 +376,10 @@ export function AuthScreen() {
                     {isValidAguEmail ? (
                       <>
                         <CheckCircle2 className="w-3.5 h-3.5" />
-                        @agu.edu.tr doğrulandı
+                        {t("@agu.edu.tr doğrulandı", "@agu.edu.tr verified")}
                       </>
                     ) : (
-                      "@agu.edu.tr uzantısı gerekli"
+                      t("@agu.edu.tr uzantısı gerekli", "@agu.edu.tr domain required")
                     )}
                   </span>
                 )}
@@ -297,21 +396,31 @@ export function AuthScreen() {
                     setEmail(e.target.value);
                     if (error) setError(null);
                   }}
-                  placeholder="ad.soyad@agu.edu.tr"
+                  placeholder={t("ad.soyad@agu.edu.tr", "name.surname@agu.edu.tr")}
                   className="w-full pl-10 pr-32 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all"
                 />
                 {!isValidAguEmail && (
                   <button
                     type="button"
                     onClick={handleAutoAppendDomain}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer"
                   >
                     + @agu.edu.tr
                   </button>
                 )}
               </div>
               <p className="text-[11px] text-slate-400 mt-1">
-                Kural: Sadece <strong>@agu.edu.tr</strong> uzantılı e-postalar kabul edilir. E-posta doğrulama linki beklenmez.
+                {lang === "en" ? (
+                  <>
+                    Rule: Only <strong>@agu.edu.tr</strong> student emails are
+                    accepted. Instant access without email verification wait.
+                  </>
+                ) : (
+                  <>
+                    Kural: Sadece <strong>@agu.edu.tr</strong> uzantılı
+                    e-postalar kabul edilir. E-posta doğrulama linki beklenmez.
+                  </>
+                )}
               </p>
             </div>
 
@@ -320,7 +429,7 @@ export function AuthScreen() {
                 htmlFor="agu-password"
                 className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5"
               >
-                Şifre (En az 6 karakter)
+                {t("Şifre (En az 6 karakter)", "Password (Min 6 characters)")}
               </label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -353,13 +462,18 @@ export function AuthScreen() {
             >
               <span>
                 {mode === "login"
-                  ? "Kampüse Giriş Yap"
-                  : "Kayıt Ol ve Profilini Oluştur"}
+                  ? t("Kampüse Giriş Yap", "Enter Campus Marketplace")
+                  : t(
+                      "Kayıt Ol ve Profilini Oluştur",
+                      "Register & Set Up Profile"
+                    )}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
         </div>
+
+        <div className="h-4" />
       </div>
     </div>
   );

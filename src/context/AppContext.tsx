@@ -36,6 +36,7 @@ import {
   INITIAL_RESERVATIONS,
 } from "@/lib/mock-data";
 import { AGU_EMAIL_REGEX } from "@/lib/constants";
+import { Language } from "@/lib/i18n";
 
 export type MainTab = "vitrin" | "wishboard";
 export type DashboardTab =
@@ -53,6 +54,12 @@ export interface ToastMessage {
 }
 
 interface AppContextType {
+  // Language / i18n
+  lang: Language;
+  setLang: (lang: Language) => void;
+  toggleLang: () => void;
+  t: (tr: string, en: string) => string;
+
   // Firebase Live Status
   isFirestoreConnected: boolean;
 
@@ -178,6 +185,7 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const STORAGE_KEYS = {
+  LANG: "h2h_agu_lang_v1",
   USER: "h2h_agu_current_user_v1",
   PRODUCTS: "h2h_agu_products_v1",
   NEEDS: "h2h_agu_needs_v1",
@@ -228,7 +236,18 @@ async function removeDocFromFirestore(collectionName: string, id: string) {
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isHydrated, setIsHydrated] = useState(false);
+  const [lang, setLangState] = useState<Language>("tr");
   const [isFirestoreConnected, setIsFirestoreConnected] = useState(false);
+
+  const setLang = (nextLang: Language) => {
+    setLangState(nextLang);
+    try {
+      localStorage.setItem(STORAGE_KEYS.LANG, nextLang);
+    } catch {}
+  };
+
+  const toggleLang = () => setLang(lang === "tr" ? "en" : "tr");
+  const t = (tr: string, en: string) => (lang === "en" ? en : tr);
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
@@ -259,6 +278,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // 1. Load persisted user session and fallback local cache on client mount (excluding old demo items)
   useEffect(() => {
     try {
+      const savedLang = localStorage.getItem(STORAGE_KEYS.LANG);
+      if (savedLang === "en" || savedLang === "tr") {
+        setLangState(savedLang);
+      }
+
       const savedUser = localStorage.getItem(STORAGE_KEYS.USER);
       if (savedUser) {
         const parsedUser: User = JSON.parse(savedUser);
@@ -1447,6 +1471,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider
       value={{
+        lang,
+        setLang,
+        toggleLang,
+        t,
         isFirestoreConnected,
         currentUser,
         isOnboardingOpen,

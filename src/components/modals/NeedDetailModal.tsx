@@ -9,7 +9,6 @@ import {
   MapPin,
   MessageCircle,
   Send,
-  Sparkles,
   Tag,
   Wallet,
   X,
@@ -20,14 +19,19 @@ import {
 } from "@/lib/constants";
 import { CampusHandoverPoint } from "@/types";
 import { useApp } from "@/context/AppContext";
+import { getInitials } from "@/lib/utils";
 import {
-  formatPrice,
-  getCategoryLabel,
-  getInitials,
-} from "@/lib/utils";
+  formatLocalizedPrice,
+  getLocalizedCategoryLabel,
+  getLocalizedDepartment,
+  getLocalizedHandoverName,
+  getLocalizedUrgencyLabel,
+} from "@/lib/i18n";
 
 export function NeedDetailModal() {
   const {
+    lang,
+    t,
     selectedNeedPost,
     setSelectedNeedPost,
     products,
@@ -36,9 +40,7 @@ export function NeedDetailModal() {
     addNeedComment,
   } = useApp();
 
-  const [message, setMessage] = useState(
-    "Merhaba! Aradığın ürün bende temiz durumda var, yarın kampüste elden teslim edebilirim."
-  );
+  const [message, setMessage] = useState("");
   const [offerMode, setOfferMode] = useState<
     "link_product" | "custom_price" | "free_share"
   >("free_share");
@@ -47,7 +49,6 @@ export function NeedDetailModal() {
   const [handoverPoint, setHandoverPoint] =
     useState<CampusHandoverPoint>("Çelik Kafe");
 
-  // Public comment / offer feed state
   const [commentText, setCommentText] = useState("");
   const [commentMode, setCommentMode] = useState<"comment" | "price" | "free">(
     "comment"
@@ -74,8 +75,6 @@ export function NeedDetailModal() {
   };
 
   const urgencyObj = NEED_URGENCY_CONFIG[selectedNeedPost.urgency];
-
-  // Available marketplace products to link (prioritizing currentUser's products, then all available products)
   const availableProducts = products.filter((p) => p.status !== "sold");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -99,6 +98,7 @@ export function NeedDetailModal() {
       handoverPoint,
     });
 
+    setMessage("");
     setSelectedNeedPost(null);
   };
 
@@ -112,10 +112,10 @@ export function NeedDetailModal() {
               className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${urgencyObj.badgeClass}`}
             >
               <span className={`w-2 h-2 rounded-full ${urgencyObj.dotClass}`} />
-              {urgencyObj.label}
+              {getLocalizedUrgencyLabel(selectedNeedPost.urgency, lang)}
             </span>
             <span className="text-xs text-slate-300 font-medium">
-              • İhtiyaç Panosu Detayı
+              • {t("İhtiyaç Panosu Detayı", "Wishboard Request Details")}
             </span>
           </div>
 
@@ -144,8 +144,11 @@ export function NeedDetailModal() {
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                   </div>
                   <div className="text-xs text-slate-500">
-                    {selectedNeedPost.requesterDepartment} •{" "}
-                    {selectedNeedPost.createdAt}
+                    {getLocalizedDepartment(
+                      selectedNeedPost.requesterDepartment,
+                      lang
+                    )}{" "}
+                    • {selectedNeedPost.createdAt}
                   </div>
                 </div>
               </div>
@@ -161,7 +164,7 @@ export function NeedDetailModal() {
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                  {getCategoryLabel(selectedNeedPost.category)}
+                  {getLocalizedCategoryLabel(selectedNeedPost.category, lang)}
                 </span>
                 {selectedNeedPost.courseCode && (
                   <span className="px-2 py-0.5 rounded-md bg-slate-200 text-slate-800 text-[10px] font-bold">
@@ -180,15 +183,18 @@ export function NeedDetailModal() {
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 pt-2 border-t border-slate-200/70">
               <MapPin className="w-4 h-4 text-emerald-600" />
               <span>
-                Tercih Edilen Buluşma Noktası:{" "}
+                {t("Tercih Edilen Buluşma Noktası:", "Preferred Meeting Spot:")}{" "}
                 <strong className="text-slate-900">
-                  {selectedNeedPost.handoverPreference}
+                  {getLocalizedHandoverName(
+                    selectedNeedPost.handoverPreference,
+                    lang
+                  )}
                 </strong>
               </span>
             </div>
           </div>
 
-          {/* PUBLIC "TEKLİF / YORUM AKIŞI" – visible to every student */}
+          {/* PUBLIC COMMENTS / OFFERS FEED */}
           <div className="space-y-3">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-xl bg-slate-900 text-emerald-400 flex items-center justify-center">
@@ -196,17 +202,24 @@ export function NeedDetailModal() {
               </div>
               <div>
                 <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
-                  Teklif / Yorum Akışı ({comments.length})
+                  {t("Teklif / Yorum Akışı", "Public Offers & Comments")} (
+                  {comments.length})
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Herkese açık. “Bende var, şu fiyata verebilirim” gibi yorumlar burada görünür.
+                  {t(
+                    "Herkese açık. “Bende var, şu fiyata verebilirim” gibi yorumlar burada görünür.",
+                    'Visible to everyone. Replies like "I have one, can lend it tomorrow" appear here.'
+                  )}
                 </p>
               </div>
             </div>
 
             {comments.length === 0 ? (
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
-                Henüz yorum yok. İlk yorumu sen yaz!
+                {t(
+                  "Henüz yorum yok. İlk yorumu sen yaz!",
+                  "No comments yet. Be the first to reply!"
+                )}
               </div>
             ) : (
               <div className="space-y-2.5 max-h-64 overflow-y-auto pr-1">
@@ -219,25 +232,33 @@ export function NeedDetailModal() {
                       <div className="w-7 h-7 rounded-lg bg-slate-800 text-emerald-400 font-bold text-[10px] flex items-center justify-center">
                         {getInitials(c.authorName)}
                       </div>
-                      <span className="text-xs font-bold text-slate-900">{c.authorName}</span>
-                      <span className="text-[11px] text-slate-500">({c.authorDepartment})</span>
+                      <span className="text-xs font-bold text-slate-900">
+                        {c.authorName}
+                      </span>
+                      <span className="text-[11px] text-slate-500">
+                        ({getLocalizedDepartment(c.authorDepartment, lang)})
+                      </span>
                       {c.authorId === selectedNeedPost.requesterId && (
                         <span className="px-1.5 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-bold">
-                          İlan Sahibi
+                          {t("İlan Sahibi", "Requester")}
                         </span>
                       )}
-                      <span className="text-[10px] text-slate-400">• {c.createdAt}</span>
+                      <span className="text-[10px] text-slate-400">
+                        • {c.createdAt}
+                      </span>
                       {c.isFreeOffer ? (
                         <span className="ml-auto px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">
-                          Ücretsiz verebilirim
+                          {t("Ücretsiz verebilirim", "Can share for free")}
                         </span>
                       ) : c.offerPrice ? (
                         <span className="ml-auto px-2 py-0.5 rounded-md bg-slate-900 text-white text-[11px] font-bold">
-                          {c.offerPrice} ₺ teklif
+                          {c.offerPrice} ₺ {t("teklif", "offer")}
                         </span>
                       ) : null}
                     </div>
-                    <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">{c.text}</p>
+                    <p className="text-xs sm:text-sm text-slate-800 leading-relaxed">
+                      {c.text}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -245,16 +266,20 @@ export function NeedDetailModal() {
 
             {isFulfilled ? (
               <div className="p-3 rounded-xl bg-slate-100 border border-slate-200 text-xs text-slate-600 font-medium">
-                ✓ Bu ihtiyaç karşılandı; yeni yorum alınmıyor.
+                ✓{" "}
+                {t(
+                  "Bu ihtiyaç karşılandı; yeni yorum alınmıyor.",
+                  "This request is fulfilled; comments are closed."
+                )}
               </div>
             ) : (
               <form onSubmit={handleCommentSubmit} className="space-y-2">
                 <div className="flex flex-wrap items-center gap-1.5">
                   {(
                     [
-                      { id: "comment", label: "Yorum" },
-                      { id: "price", label: "Fiyat Öner" },
-                      { id: "free", label: "Ücretsiz / Ödünç" },
+                      { id: "comment", label: t("Yorum", "Comment") },
+                      { id: "price", label: t("Fiyat Öner", "Offer Price") },
+                      { id: "free", label: t("Ücretsiz / Ödünç", "Free / Borrow") },
                     ] as const
                   ).map((m) => (
                     <button
@@ -288,7 +313,10 @@ export function NeedDetailModal() {
                     required
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
-                    placeholder="Örn: Bende var, 120 TL'ye Çelik Kafe'de verebilirim"
+                    placeholder={t(
+                      "Örn: Bende var, 120 TL'ye Çelik Kafe'de verebilirim",
+                      "e.g. I have one, can meet at Çelik Cafe tomorrow"
+                    )}
                     className="flex-1 px-3.5 py-2.5 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:outline-none focus:border-emerald-500"
                   />
                   <button
@@ -296,200 +324,228 @@ export function NeedDetailModal() {
                     className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <Send className="w-3.5 h-3.5" />
-                    <span>Yorum Yap</span>
+                    <span>{t("Yorum Yap", "Post")}</span>
                   </button>
                 </div>
               </form>
             )}
           </div>
 
-          {/* STRUCTURED RESPONSE FORM: "BENDE BU ÜRÜN VAR / MESAJ GÖNDER" (private) */}
+          {/* STRUCTURED RESPONSE FORM: "I HAVE THIS ITEM" */}
           {!canMessage ? (
             <div className="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-xs text-slate-700">
               {isRequester
-                ? "Bu senin ilanın — “Bende var” özel mesajlarını Profilim → Mesajlarım sekmesinden yanıtlayabilirsin."
-                : "✓ Bu ihtiyaç karşılandığı için özel mesaj gönderimi kapalı."}
+                ? t(
+                    "Bu senin ilanın — “Bende var” özel mesajlarını Profilim → Mesajlarım sekmesinden yanıtlayabilirsin.",
+                    'This is your request — reply to private "I Have This Item" messages in My Profile → Messages.'
+                  )
+                : t(
+                    "✓ Bu ihtiyaç karşılandığı için özel mesaj gönderimi kapalı.",
+                    "✓ Direct messaging is closed because this request has been fulfilled."
+                  )}
               <div className="mt-3">
                 <button
                   type="button"
                   onClick={() => setSelectedNeedPost(null)}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 cursor-pointer"
                 >
-                  Kapat
+                  {t("Kapat", "Close")}
                 </button>
               </div>
             </div>
           ) : (
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
-                <HandHeart className="w-4 h-4" />
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center">
+                  <HandHeart className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
+                    {t(
+                      "Bende Bu Ürün Var — Yardımcı Ol & Mesaj Gönder",
+                      "I Have This Item — Help & Send a Message"
+                    )}
+                  </h3>
+                  <p className="text-xs text-slate-500">
+                    {t(
+                      "İlan sahibine mesaj yaz, mevcut bir vitrin ilanını bağla veya fiyat/ödünç teklifini ilet.",
+                      "Write to the requester, link an existing marketplace listing, or propose a free/paid handover."
+                    )}
+                  </p>
+                </div>
               </div>
+
+              {/* 3-Option Selector */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setOfferMode("free_share")}
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    offerMode === "free_share"
+                      ? "bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-500/20"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-bold">
+                    <Gift className="w-4 h-4 text-emerald-600" />
+                    <span>{t("Ücretsiz / Ödünç Ver", "Share Free / Lend")}</span>
+                  </div>
+                  <p className="text-[10px] text-slate-500 mt-0.5">
+                    {t("Dayanışma için bedelsiz paylaş", "Share at zero cost")}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setOfferMode("custom_price")}
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    offerMode === "custom_price"
+                      ? "bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-500/20"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-bold">
+                    <Tag className="w-4 h-4 text-emerald-600" />
+                    <span>{t("Fiyat Teklif Et", "Propose a Price")}</span>
+                  </div>
+                  <p className="text-[10px] text-slate-500 mt-0.5">
+                    {t("Satış fiyatını belirterek yaz", "Specify your price")}
+                  </p>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOfferMode("link_product");
+                    if (!linkedProductId && availableProducts[0]) {
+                      setLinkedProductId(availableProducts[0].id);
+                    }
+                  }}
+                  className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                    offerMode === "link_product"
+                      ? "bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-500/20"
+                      : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-bold">
+                    <Link2 className="w-4 h-4 text-emerald-600" />
+                    <span>{t("Vitrin İlanı Bağla", "Link a Listing")}</span>
+                  </div>
+                  <p className="text-[10px] text-slate-500 mt-0.5">
+                    {t("Mevcut vitrin ilanını ekle", "Attach an existing item")}
+                  </p>
+                </button>
+              </div>
+
+              {offerMode === "custom_price" && (
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
+                    {t("Önerdiğin Fiyat (TL)", "Proposed Price (TL)")}
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={proposedPrice}
+                    onChange={(e) => setProposedPrice(e.target.value)}
+                    className="w-full px-3.5 py-2 text-sm font-bold rounded-xl border border-slate-200 bg-white"
+                  />
+                </div>
+              )}
+
+              {offerMode === "link_product" && (
+                <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    {t("Bağlanacak Vitrin İlanını Seç", "Select Listing to Link")}
+                  </label>
+                  <select
+                    value={linkedProductId}
+                    onChange={(e) => setLinkedProductId(e.target.value)}
+                    className="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white"
+                  >
+                    {availableProducts.map((prod) => (
+                      <option key={prod.id} value={prod.id}>
+                        {prod.title} (
+                        {formatLocalizedPrice(
+                          prod.price,
+                          lang,
+                          prod.isFree,
+                          prod.listingType
+                        )}
+                        ) — {prod.sellerName}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
+
+              {/* Handover Point Selector */}
               <div>
-                <h3 className="text-sm sm:text-base font-extrabold text-slate-900">
-                  Bende Bu Ürün Var — Yardımcı Ol & Mesaj Gönder
-                </h3>
-                <p className="text-xs text-slate-500">
-                  İlan sahibine mesaj yaz, mevcut bir vitrin ilanını bağla veya fiyat/ödünç teklifini ilet.
-                </p>
-              </div>
-            </div>
-
-            {/* 3-Option Selector: Ücretsiz/Ödünç vs Fiyat Öner vs Vitrin İlanı Bağla */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <button
-                type="button"
-                onClick={() => setOfferMode("free_share")}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                  offerMode === "free_share"
-                    ? "bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-500/20"
-                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                <div className="flex items-center gap-1.5 text-xs font-bold">
-                  <Gift className="w-4 h-4 text-emerald-600" />
-                  <span>Ücretsiz / Ödünç Ver</span>
-                </div>
-                <p className="text-[10px] text-slate-500 mt-0.5">
-                  Dayanışma için bedelsiz paylaş
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setOfferMode("custom_price")}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                  offerMode === "custom_price"
-                    ? "bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-500/20"
-                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                <div className="flex items-center gap-1.5 text-xs font-bold">
-                  <Tag className="w-4 h-4 text-emerald-600" />
-                  <span>Fiyat Teklif Et</span>
-                </div>
-                <p className="text-[10px] text-slate-500 mt-0.5">
-                  Satış fiyatını belirterek yaz
-                </p>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setOfferMode("link_product");
-                  if (!linkedProductId && availableProducts[0]) {
-                    setLinkedProductId(availableProducts[0].id);
-                  }
-                }}
-                className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
-                  offerMode === "link_product"
-                    ? "bg-emerald-50 border-emerald-500 text-emerald-900 ring-2 ring-emerald-500/20"
-                    : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                }`}
-              >
-                <div className="flex items-center gap-1.5 text-xs font-bold">
-                  <Link2 className="w-4 h-4 text-emerald-600" />
-                  <span>Vitrin İlanı Bağla</span>
-                </div>
-                <p className="text-[10px] text-slate-500 mt-0.5">
-                  Mevcut vitrin ilanını ekle
-                </p>
-              </button>
-            </div>
-
-            {/* Dynamic Sub-input based on offerMode */}
-            {offerMode === "custom_price" && (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Önerdiğin Fiyat (TL)
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  {t("Kampüs Teslim Noktası Önerin", "Suggested Handover Spot")}
                 </label>
-                <input
-                  type="number"
-                  min={1}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  {CAMPUS_HANDOVER_POINTS.map((pt) => (
+                    <button
+                      key={pt.id}
+                      type="button"
+                      onClick={() => setHandoverPoint(pt.id)}
+                      className={`p-2 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
+                        handoverPoint === pt.id
+                          ? "bg-emerald-50 border-emerald-500 text-emerald-900"
+                          : "bg-white border-slate-200 text-slate-600"
+                      }`}
+                    >
+                      📍 {getLocalizedHandoverName(pt.id, lang)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Direct Message Input */}
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                  {t(
+                    `${selectedNeedPost.requesterName} Adlı Öğrenciye Mesajın`,
+                    `Message to ${selectedNeedPost.requesterName}`
+                  )}{" "}
+                  <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  rows={3}
                   required
-                  value={proposedPrice}
-                  onChange={(e) => setProposedPrice(e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm font-bold rounded-xl border border-slate-200 bg-white"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder={t(
+                    "Örn: Bende temiz L beden önlük var, yarın sabah Çelik Kafe'de verebilirim...",
+                    "e.g. I have a clean size L lab coat, can hand it over at Çelik Cafe tomorrow..."
+                  )}
+                  className="w-full px-4 py-3 text-xs sm:text-sm rounded-2xl border border-slate-200 focus:outline-none focus:border-emerald-500"
                 />
               </div>
-            )}
 
-            {offerMode === "link_product" && (
-              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Bağlanacak Vitrin İlanını Seç
-                </label>
-                <select
-                  value={linkedProductId}
-                  onChange={(e) => setLinkedProductId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-xs font-semibold rounded-xl border border-slate-200 bg-white"
+              <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setSelectedNeedPost(null)}
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
                 >
-                  {availableProducts.map((prod) => (
-                    <option key={prod.id} value={prod.id}>
-                      {prod.title} ({formatPrice(prod.price, prod.isFree)}) —{" "}
-                      {prod.sellerName}
-                    </option>
-                  ))}
-                </select>
+                  {t("Kapat", "Close")}
+                </button>
+                <button
+                  type="submit"
+                  className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 flex items-center gap-2 cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>
+                    {t(
+                      '“Bende Bu Ürün Var” Mesajını Gönder',
+                      'Send "I Have This Item" Message'
+                    )}
+                  </span>
+                </button>
               </div>
-            )}
-
-            {/* Handover Point Selector */}
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                Kampüs Teslim Noktası Önerin
-              </label>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {CAMPUS_HANDOVER_POINTS.map((pt) => (
-                  <button
-                    key={pt.id}
-                    type="button"
-                    onClick={() => setHandoverPoint(pt.id)}
-                    className={`p-2 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
-                      handoverPoint === pt.id
-                        ? "bg-emerald-50 border-emerald-500 text-emerald-900"
-                        : "bg-white border-slate-200 text-slate-600"
-                    }`}
-                  >
-                    📍 {pt.id}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Direct Message Input */}
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                {selectedNeedPost.requesterName} Adlı Öğrenciye Mesajın{" "}
-                <span className="text-rose-500">*</span>
-              </label>
-              <textarea
-                rows={3}
-                required
-                value={message}
-                onChange={(e) => setMessage(e.target.value)}
-                placeholder="Örn: Bende temiz L beden önlük var, yarın sabah Çelik Kafe'de verebilirim..."
-                className="w-full px-4 py-3 text-xs sm:text-sm rounded-2xl border border-slate-200 focus:outline-none focus:border-emerald-500"
-              />
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
-              <button
-                type="button"
-                onClick={() => setSelectedNeedPost(null)}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 cursor-pointer"
-              >
-                Kapat
-              </button>
-              <button
-                type="submit"
-                className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-md shadow-emerald-600/20 flex items-center gap-2 cursor-pointer"
-              >
-                <Send className="w-4 h-4" />
-                <span>&ldquo;Bende Bu Ürün Var&rdquo; Mesajını Gönder</span>
-              </button>
-            </div>
-          </form>
+            </form>
           )}
         </div>
       </div>

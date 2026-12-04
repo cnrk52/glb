@@ -4,11 +4,8 @@ import React, { useState } from "react";
 import {
   CalendarClock,
   Check,
-  CheckCircle2,
   ExternalLink,
-  Gift,
   GraduationCap,
-  MapPin,
   MessageSquare,
   Package,
   Pin,
@@ -22,11 +19,18 @@ import {
   X,
 } from "lucide-react";
 import { DashboardTab, useApp } from "@/context/AppContext";
-import { formatPrice, getInitials } from "@/lib/utils";
+import { getInitials } from "@/lib/utils";
+import {
+  formatLocalizedPrice,
+  getLocalizedDepartment,
+  getLocalizedHandoverName,
+} from "@/lib/i18n";
 import { ProfileEditor } from "@/components/modals/ProfileEditor";
 
 export function ProfileDashboardModal() {
   const {
+    lang,
+    t,
     isDashboardOpen,
     activeDashboardTab,
     openDashboard,
@@ -85,25 +89,25 @@ export function ProfileDashboardModal() {
   }[] = [
     {
       id: "profile",
-      label: "Profilim",
+      label: t("Profilim", "My Profile"),
       count: currentUser.completedSwaps,
       icon: <GraduationCap className="w-4 h-4" />,
     },
     {
       id: "my_products",
-      label: "Vitrin İlanlarım",
+      label: t("Vitrin İlanlarım", "My Listings"),
       count: myProducts.length,
       icon: <ShoppingBag className="w-4 h-4" />,
     },
     {
       id: "my_needs",
-      label: "İhtiyaç İlanlarım",
+      label: t("İhtiyaç İlanlarım", "My Requests"),
       count: myNeeds.length,
       icon: <Pin className="w-4 h-4" />,
     },
     {
       id: "offers_reservations",
-      label: "Teklifler & Rezerveler",
+      label: t("Teklifler & Rezerveler", "Offers & Pickups"),
       count:
         incomingOffers.length +
         outgoingOffers.length +
@@ -113,7 +117,7 @@ export function ProfileDashboardModal() {
     },
     {
       id: "messages",
-      label: "Mesajlarım ('Bende Var')",
+      label: t("Mesajlarım ('Bende Var')", "Messages"),
       count: myMessages.length,
       icon: <MessageSquare className="w-4 h-4" />,
     },
@@ -144,20 +148,21 @@ export function ProfileDashboardModal() {
                 </h2>
                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  Doğrulanmış @agu.edu.tr
+                  {t("Doğrulanmış @agu.edu.tr", "Verified @agu.edu.tr")}
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300 mt-1">
                 <span className="inline-flex items-center gap-1">
                   <GraduationCap className="w-3.5 h-3.5 text-emerald-400" />
-                  {currentUser.department}
+                  {getLocalizedDepartment(currentUser.department, lang)}
                 </span>
                 <span>•</span>
                 <span>{currentUser.email}</span>
                 <span>•</span>
                 <span className="inline-flex items-center gap-1 text-amber-400 font-bold">
                   <Star className="w-3.5 h-3.5 fill-amber-400" />
-                  {currentUser.rating.toFixed(1)} Kampüs Güven Puanı
+                  {currentUser.rating.toFixed(1)}{" "}
+                  {t("Kampüs Güven Puanı", "Campus Trust Score")}
                 </span>
               </div>
             </div>
@@ -205,19 +210,23 @@ export function ProfileDashboardModal() {
 
         {/* Tab Body */}
         <div className="p-6 overflow-y-auto flex-1 space-y-6 bg-slate-50/50">
-          {/* TAB 0: PROFİLİM (düzenleme + takas sayacı) */}
+          {/* TAB 0: PROFILE */}
           {activeDashboardTab === "profile" && <ProfileEditor />}
 
-          {/* TAB 1: VİTRİN İLANLARIM */}
+          {/* TAB 1: MY PRODUCTS */}
           {activeDashboardTab === "my_products" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900">
-                    Vitrin İlanlarım ({myProducts.length})
+                    {t("Vitrin İlanlarım", "My Marketplace Listings")} (
+                    {myProducts.length})
                   </h3>
                   <p className="text-xs text-slate-500">
-                    İlanlarının durumunu &ldquo;Müsait&rdquo;, &ldquo;Rezerve Edildi&rdquo; veya &ldquo;Satıldı/Verildi&rdquo; olarak güncelleyebilirsin.
+                    {t(
+                      'İlanlarının durumunu "Müsait", "Rezerve Edildi" veya "Satıldı/Verildi" olarak güncelleyebilirsin.',
+                      'Update your listings as "Available", "Reserved", or "Sold / Given".'
+                    )}
                   </p>
                 </div>
                 <button
@@ -229,7 +238,7 @@ export function ProfileDashboardModal() {
                   className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Yeni Ürün Ekle</span>
+                  <span>{t("Yeni Ürün Ekle", "New Listing")}</span>
                 </button>
               </div>
 
@@ -237,7 +246,10 @@ export function ProfileDashboardModal() {
                 <div className="p-10 rounded-2xl bg-white border border-slate-200 text-center space-y-3">
                   <Package className="w-8 h-8 text-slate-400 mx-auto" />
                   <div className="text-sm font-bold text-slate-800">
-                    Henüz vitrine eklediğin bir ürün yok
+                    {t(
+                      "Henüz vitrine eklediğin bir ürün yok",
+                      "You haven't posted any marketplace items yet"
+                    )}
                   </div>
                   <button
                     type="button"
@@ -247,7 +259,7 @@ export function ProfileDashboardModal() {
                     }}
                     className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer"
                   >
-                    + İlk Vitrin İlanını Aç
+                    {t("+ İlk Vitrin İlanını Aç", "+ Post Your First Item")}
                   </button>
                 </div>
               ) : (
@@ -268,29 +280,32 @@ export function ProfileDashboardModal() {
                             {prod.title}
                           </h4>
                           <span className="text-xs font-extrabold text-emerald-700 shrink-0">
-                            {formatPrice(prod.price, prod.isFree)}
+                            {formatLocalizedPrice(
+                              prod.price,
+                              lang,
+                              prod.isFree,
+                              prod.listingType
+                            )}
                           </span>
                         </div>
 
                         <div className="text-[11px] text-slate-500">
-                          📍 {prod.handoverPoint} • {prod.questions.length} Soru
+                          📍 {getLocalizedHandoverName(prod.handoverPoint, lang)} •{" "}
+                          {prod.questions.length} {t("Soru", "Q&A")}
                         </div>
 
-                        {/* Status Switcher Buttons */}
                         <div className="flex flex-wrap items-center gap-1.5 pt-1">
                           {(
                             [
-                              { id: "available", label: "Müsait" },
-                              { id: "reserved", label: "Rezerve" },
-                              { id: "sold", label: "Satıldı/Verildi" },
+                              { id: "available", label: t("Müsait", "Available") },
+                              { id: "reserved", label: t("Rezerve", "Reserved") },
+                              { id: "sold", label: t("Satıldı/Verildi", "Handed Over") },
                             ] as const
                           ).map((st) => (
                             <button
                               key={st.id}
                               type="button"
-                              onClick={() =>
-                                updateProductStatus(prod.id, st.id)
-                              }
+                              onClick={() => updateProductStatus(prod.id, st.id)}
                               className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors cursor-pointer ${
                                 prod.status === st.id
                                   ? "bg-slate-900 text-white border-slate-900"
@@ -308,7 +323,7 @@ export function ProfileDashboardModal() {
                               setSelectedProduct(prod);
                             }}
                             className="p-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-600 hover:text-emerald-700 ml-auto cursor-pointer"
-                            title="İlanı Görüntüle"
+                            title={t("İlanı Görüntüle", "View Listing")}
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </button>
@@ -317,7 +332,7 @@ export function ProfileDashboardModal() {
                             type="button"
                             onClick={() => deleteProduct(prod.id)}
                             className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 cursor-pointer"
-                            title="İlanı Sil"
+                            title={t("İlanı Sil", "Delete Listing")}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -330,16 +345,20 @@ export function ProfileDashboardModal() {
             </div>
           )}
 
-          {/* TAB 2: İHTİYAÇ İLANLARIM */}
+          {/* TAB 2: MY NEEDS */}
           {activeDashboardTab === "my_needs" && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900">
-                    İhtiyaç Panosu İlanlarım ({myNeeds.length})
+                    {t("İhtiyaç Panosu İlanlarım", "My Wishboard Requests")} (
+                    {myNeeds.length})
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Açtığın ihtiyaç ilanlarını yönet veya bulunduğunda &ldquo;Karşılandı&rdquo; olarak işaretle.
+                    {t(
+                      'Açtığın ihtiyaç ilanlarını yönet veya bulunduğunda "Karşılandı" olarak işaretle.',
+                      'Manage your requests or mark them "Fulfilled" once you find the item.'
+                    )}
                   </p>
                 </div>
                 <button
@@ -351,7 +370,7 @@ export function ProfileDashboardModal() {
                   className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>İhtiyaç İlanı Aç</span>
+                  <span>{t("İhtiyaç İlanı Aç", "Post Request")}</span>
                 </button>
               </div>
 
@@ -359,7 +378,10 @@ export function ProfileDashboardModal() {
                 <div className="p-10 rounded-2xl bg-white border border-slate-200 text-center space-y-3">
                   <Pin className="w-8 h-8 text-slate-400 mx-auto" />
                   <div className="text-sm font-bold text-slate-800">
-                    Henüz açtığın bir ihtiyaç ilanı bulunmuyor
+                    {t(
+                      "Henüz açtığın bir ihtiyaç ilanı bulunmuyor",
+                      "You haven't posted any need requests yet"
+                    )}
                   </div>
                 </div>
               ) : (
@@ -379,8 +401,8 @@ export function ProfileDashboardModal() {
                             }`}
                           >
                             {need.status === "open"
-                              ? "● Aktif Aranıyor"
-                              : "✓ Karşılandı / Bulundu"}
+                              ? `● ${t("Aktif Aranıyor", "Open")}`
+                              : `✓ ${t("Karşılandı / Bulundu", "Fulfilled")}`}
                           </span>
                           <span className="text-xs font-bold text-emerald-700">
                             {need.budgetLabel}
@@ -390,7 +412,8 @@ export function ProfileDashboardModal() {
                           {need.title}
                         </h4>
                         <p className="text-xs text-slate-500">
-                          📍 {need.handoverPreference} • {need.responseCount} yanıt
+                          📍 {getLocalizedHandoverName(need.handoverPreference, lang)} •{" "}
+                          {need.responseCount} {t("yanıt", "replies")}
                         </p>
                       </div>
 
@@ -401,8 +424,8 @@ export function ProfileDashboardModal() {
                           className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold cursor-pointer"
                         >
                           {need.status === "open"
-                            ? "✓ Bulundu İşaretle"
-                            : "Tekrar Aç"}
+                            ? t("✓ Bulundu İşaretle", "✓ Mark Fulfilled")
+                            : t("Tekrar Aç", "Reopen")}
                         </button>
                         <button
                           type="button"
@@ -419,24 +442,27 @@ export function ProfileDashboardModal() {
             </div>
           )}
 
-          {/* TAB 3: GELEN/GİDEN TEKLİFLER & REZERVELER */}
+          {/* TAB 3: OFFERS & RESERVATIONS */}
           {activeDashboardTab === "offers_reservations" && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {/* Left Column: Price Offers */}
               <div className="space-y-4">
                 <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
                   <Tag className="w-4 h-4 text-emerald-600" />
-                  <span>Gelen & Giden Fiyat Teklifleri</span>
+                  <span>{t("Gelen & Giden Fiyat Teklifleri", "Incoming & Sent Offers")}</span>
                 </h3>
 
-                {/* Incoming Offers */}
                 <div className="space-y-3">
                   <div className="text-xs font-bold text-slate-500">
-                    İlanlarıma Gelen Teklifler ({incomingOffers.length})
+                    {t("İlanlarıma Gelen Teklifler", "Incoming Offers")} (
+                    {incomingOffers.length})
                   </div>
                   {incomingOffers.length === 0 ? (
                     <div className="p-4 rounded-2xl bg-white border border-slate-200 text-xs text-slate-400">
-                      Henüz ilanlarına gelen bir fiyat teklifi yok.
+                      {t(
+                        "Henüz ilanlarına gelen bir fiyat teklifi yok.",
+                        "No incoming price offers yet."
+                      )}
                     </div>
                   ) : (
                     incomingOffers.map((off) => (
@@ -455,11 +481,11 @@ export function ProfileDashboardModal() {
                               {off.productTitle}
                             </div>
                             <div className="text-[11px] text-slate-500">
-                              Teklif Veren:{" "}
+                              {t("Teklif Veren:", "Buyer:")}{" "}
                               <strong className="text-slate-800">
                                 {off.buyerName}
                               </strong>{" "}
-                              ({off.buyerDepartment})
+                              ({getLocalizedDepartment(off.buyerDepartment, lang)})
                             </div>
                           </div>
                         </div>
@@ -467,10 +493,10 @@ export function ProfileDashboardModal() {
                         <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
                           <div>
                             <span className="text-[11px] text-slate-400 line-through mr-2">
-                              İlan Fiyatı: {off.originalPrice} ₺
+                              {t("İlan:", "List:")} {off.originalPrice} ₺
                             </span>
                             <span className="text-sm font-extrabold text-emerald-700">
-                              Teklif: {off.offeredPrice} ₺
+                              {t("Teklif:", "Offer:")} {off.offeredPrice} ₺
                             </span>
                           </div>
                           <span
@@ -483,10 +509,10 @@ export function ProfileDashboardModal() {
                             }`}
                           >
                             {off.status === "pending"
-                              ? "Onay Bekliyor"
+                              ? t("Onay Bekliyor", "Pending")
                               : off.status === "accepted"
-                              ? "Kabul Edildi"
-                              : "Reddedildi"}
+                              ? t("Kabul Edildi", "Accepted")
+                              : t("Reddedildi", "Declined")}
                           </span>
                         </div>
 
@@ -500,22 +526,18 @@ export function ProfileDashboardModal() {
                           <div className="flex items-center gap-2 pt-1">
                             <button
                               type="button"
-                              onClick={() =>
-                                respondToOffer(off.id, "accepted")
-                              }
+                              onClick={() => respondToOffer(off.id, "accepted")}
                               className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
                             >
                               <Check className="w-3.5 h-3.5" />
-                              <span>Teklifi Kabul Et</span>
+                              <span>{t("Teklifi Kabul Et", "Accept Offer")}</span>
                             </button>
                             <button
                               type="button"
-                              onClick={() =>
-                                respondToOffer(off.id, "rejected")
-                              }
+                              onClick={() => respondToOffer(off.id, "rejected")}
                               className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
                             >
-                              Reddet
+                              {t("Reddet", "Decline")}
                             </button>
                           </div>
                         )}
@@ -524,10 +546,10 @@ export function ProfileDashboardModal() {
                   )}
                 </div>
 
-                {/* Outgoing Offers */}
                 <div className="space-y-3 pt-2">
                   <div className="text-xs font-bold text-slate-500">
-                    Gönderdiğim Teklifler ({outgoingOffers.length})
+                    {t("Gönderdiğim Teklifler", "Sent Offers")} (
+                    {outgoingOffers.length})
                   </div>
                   {outgoingOffers.map((off) => (
                     <div
@@ -539,7 +561,8 @@ export function ProfileDashboardModal() {
                           {off.productTitle}
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Satıcı: {off.sellerName} • Teklifim:{" "}
+                          {t("Satıcı:", "Seller:")} {off.sellerName} •{" "}
+                          {t("Teklifim:", "My Offer:")}{" "}
                           <strong className="text-emerald-700">
                             {off.offeredPrice} ₺
                           </strong>
@@ -555,10 +578,10 @@ export function ProfileDashboardModal() {
                         }`}
                       >
                         {off.status === "pending"
-                          ? "Beklemede"
+                          ? t("Beklemede", "Pending")
                           : off.status === "accepted"
-                          ? "Kabul Edildi"
-                          : "Reddedildi"}
+                          ? t("Kabul Edildi", "Accepted")
+                          : t("Reddedildi", "Declined")}
                       </span>
                     </div>
                   ))}
@@ -569,104 +592,123 @@ export function ProfileDashboardModal() {
               <div className="space-y-4">
                 <h3 className="text-sm font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
                   <CalendarClock className="w-4 h-4 text-emerald-600" />
-                  <span>Kampüs Teslim & Rezervasyon Talepleri</span>
+                  <span>
+                    {t(
+                      "Kampüs Teslim & Rezervasyon Talepleri",
+                      "Campus Pickup & Reservation Requests"
+                    )}
+                  </span>
                 </h3>
 
-                {/* Incoming Reservations */}
                 <div className="space-y-3">
                   <div className="text-xs font-bold text-slate-500">
-                    İlanlarıma Gelen Rezerve Talepleri (
-                    {incomingReservations.length})
+                    {t("İlanlarıma Gelen Rezerve Talepleri", "Incoming Pickups")}{" "}
+                    ({incomingReservations.length})
                   </div>
-                  {incomingReservations.map((res) => (
-                    <div
-                      key={res.id}
-                      className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-sm"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-bold text-slate-900">
-                          {res.productTitle}
-                        </span>
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
-                            res.status === "pending"
-                              ? "bg-amber-100 text-amber-800"
+                  {incomingReservations.length === 0 ? (
+                    <div className="p-4 rounded-2xl bg-white border border-slate-200 text-xs text-slate-400">
+                      {t(
+                        "Henüz gelen bir rezervasyon talebi yok.",
+                        "No incoming reservation requests yet."
+                      )}
+                    </div>
+                  ) : (
+                    incomingReservations.map((res) => (
+                      <div
+                        key={res.id}
+                        className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-sm"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-bold text-slate-900">
+                            {res.productTitle}
+                          </span>
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${
+                              res.status === "pending"
+                                ? "bg-amber-100 text-amber-800"
+                                : res.status === "approved"
+                                ? "bg-emerald-100 text-emerald-800"
+                                : res.status === "completed"
+                                ? "bg-slate-800 text-white"
+                                : "bg-rose-100 text-rose-700"
+                            }`}
+                          >
+                            {res.status === "pending"
+                              ? t("Rezerve Onayı Bekliyor", "Pending Approval")
                               : res.status === "approved"
-                              ? "bg-emerald-100 text-emerald-800"
+                              ? t("Onaylandı (Buluşma Bekleniyor)", "Approved")
                               : res.status === "completed"
-                              ? "bg-slate-800 text-white"
-                              : "bg-rose-100 text-rose-700"
-                          }`}
-                        >
-                          {res.status === "pending"
-                            ? "Rezerve Onayı Bekliyor"
-                            : res.status === "approved"
-                            ? "Onaylandı (Buluşma Bekleniyor)"
-                            : res.status === "completed"
-                            ? "Teslim Edildi"
-                            : "İptal Edildi"}
-                        </span>
-                      </div>
+                              ? t("Teslim Edildi", "Completed")
+                              : t("İptal Edildi", "Cancelled")}
+                          </span>
+                        </div>
 
-                      <div className="text-xs text-slate-600 space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
-                        <div>
-                          👤 <strong>Alıcı:</strong> {res.buyerName} (
-                          {res.buyerDepartment})
+                        <div className="text-xs text-slate-600 space-y-1 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                          <div>
+                            👤 <strong>{t("Alıcı:", "Buyer:")}</strong>{" "}
+                            {res.buyerName} (
+                            {getLocalizedDepartment(res.buyerDepartment, lang)})
+                          </div>
+                          <div>
+                            📍 <strong>{t("Teslim Noktası:", "Spot:")}</strong>{" "}
+                            {getLocalizedHandoverName(res.handoverPoint, lang)} —{" "}
+                            <strong>{res.proposedTime}</strong>
+                          </div>
+                          <div className="italic text-slate-500">
+                            &ldquo;{res.pickupNote}&rdquo;
+                          </div>
                         </div>
-                        <div>
-                          📍 <strong>Teslim Noktası:</strong> {res.handoverPoint}{" "}
-                          — <strong>{res.proposedTime}</strong>
-                        </div>
-                        <div className="italic text-slate-500">
-                          &ldquo;{res.pickupNote}&rdquo;
-                        </div>
-                      </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        {res.status === "pending" && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateReservationStatus(res.id, "approved")
-                            }
-                            className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
-                          >
-                            ✓ Rezervasyonu Onayla
-                          </button>
-                        )}
-                        {res.status === "approved" && (
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateReservationStatus(res.id, "completed")
-                            }
-                            className="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
-                          >
-                            🤝 Elden Teslim Edildi İşaretle
-                          </button>
-                        )}
-                        {res.status !== "cancelled" &&
-                          res.status !== "completed" && (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {res.status === "pending" && (
                             <button
                               type="button"
                               onClick={() =>
-                                updateReservationStatus(res.id, "cancelled")
+                                updateReservationStatus(res.id, "approved")
                               }
-                              className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
+                              className="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
                             >
-                              İptal Et
+                              ✓ {t("Rezervasyonu Onayla", "Approve Pickup")}
                             </button>
                           )}
+                          {res.status === "approved" && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateReservationStatus(res.id, "completed")
+                              }
+                              className="flex-1 py-2 px-3 rounded-xl bg-slate-900 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"
+                            >
+                              🤝{" "}
+                              {t(
+                                "Elden Teslim Edildi İşaretle",
+                                "Mark Handover Completed"
+                              )}
+                            </button>
+                          )}
+                          {res.status !== "cancelled" &&
+                            res.status !== "completed" && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  updateReservationStatus(res.id, "cancelled")
+                                }
+                                className="py-2 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer"
+                              >
+                                {t("İptal Et", "Cancel")}
+                              </button>
+                            )}
+                        </div>
                       </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
 
-                {/* Outgoing Reservations */}
                 {outgoingReservations.length > 0 && (
                   <div className="space-y-3 pt-2">
                     <div className="text-xs font-bold text-slate-500">
-                      Ayırttığım Ürünler ({outgoingReservations.length})
+                      {t("Ayırttığım Ürünler", "My Reserved Items")} (
+                      {outgoingReservations.length})
                     </div>
                     {outgoingReservations.map((res) => (
                       <div
@@ -678,11 +720,13 @@ export function ProfileDashboardModal() {
                             {res.productTitle}
                           </span>
                           <span className="text-[11px] font-bold text-emerald-700">
-                            📍 {res.handoverPoint} ({res.proposedTime})
+                            📍 {getLocalizedHandoverName(res.handoverPoint, lang)}{" "}
+                            ({res.proposedTime})
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500">
-                          Satıcı: {res.sellerName} • Not: {res.pickupNote}
+                          {t("Satıcı:", "Seller:")} {res.sellerName} •{" "}
+                          {t("Not:", "Note:")} {res.pickupNote}
                         </p>
                       </div>
                     ))}
@@ -692,22 +736,31 @@ export function ProfileDashboardModal() {
             </div>
           )}
 
-          {/* TAB 4: MESAJLARIM ("BENDE BU ÜRÜN VAR" DIRECT MESSAGES) */}
+          {/* TAB 4: DIRECT MESSAGES */}
           {activeDashboardTab === "messages" && (
             <div className="space-y-4">
               <div>
                 <h3 className="text-base font-extrabold text-slate-900">
-                  İhtiyaç Panosu &ldquo;Bende Bu Ürün Var&rdquo; Mesajlarım (
-                  {myMessages.length})
+                  {t(
+                    'İhtiyaç Panosu "Bende Bu Ürün Var" Mesajlarım',
+                    'Wishboard "I Have This Item" Messages'
+                  )}{" "}
+                  ({myMessages.length})
                 </h3>
                 <p className="text-xs text-slate-500">
-                  İhtiyaç panosundan gelen ürün bildirimlerini ve kampüs buluşma mesajlarını buradan yanıtlayabilirsin.
+                  {t(
+                    "İhtiyaç panosundan gelen ürün bildirimlerini ve kampüs buluşma mesajlarını buradan yanıtlayabilirsin.",
+                    "Reply to Wishboard offers and coordinate campus handovers here."
+                  )}
                 </p>
               </div>
 
               {myMessages.length === 0 ? (
                 <div className="p-10 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-400">
-                  Henüz mesaj kutunuzda bir görüşme bulunmuyor.
+                  {t(
+                    "Henüz mesaj kutunuzda bir görüşme bulunmuyor.",
+                    "Your message inbox is empty."
+                  )}
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -716,34 +769,35 @@ export function ProfileDashboardModal() {
                       key={dm.id}
                       className="p-5 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-sm"
                     >
-                      {/* Header */}
                       <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                         <div>
                           <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                            📌 İlgili İhtiyaç İlanı: {dm.needPostTitle}
+                            📌 {t("İlgili İhtiyaç İlanı:", "Related Request:")}{" "}
+                            {dm.needPostTitle}
                           </span>
                           <div className="text-xs font-bold text-slate-900 mt-0.5">
-                            {dm.senderName} ({dm.senderDepartment}) →{" "}
+                            {dm.senderName} (
+                            {getLocalizedDepartment(dm.senderDepartment, lang)}) →{" "}
                             {dm.receiverName}
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-semibold">
-                            📍 {dm.handoverPoint}
+                            📍 {getLocalizedHandoverName(dm.handoverPoint, lang)}
                           </span>
                           {dm.isFreeOffer ? (
                             <span className="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-xs font-extrabold">
-                              Ücretsiz / Ödünç Teklifi
+                              {t("Ücretsiz / Ödünç Teklifi", "Free / Borrow Offer")}
                             </span>
                           ) : dm.proposedPrice ? (
                             <span className="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">
-                              Önerilen Fiyat: {dm.proposedPrice} ₺
+                              {t("Önerilen Fiyat:", "Proposed:")}{" "}
+                              {dm.proposedPrice} ₺
                             </span>
                           ) : null}
                         </div>
                       </div>
 
-                      {/* Initial Message */}
                       <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 text-xs sm:text-sm text-slate-800">
                         <strong className="text-slate-900">
                           {dm.senderName}:
@@ -751,7 +805,6 @@ export function ProfileDashboardModal() {
                         {dm.message}
                       </div>
 
-                      {/* Linked Marketplace Product Preview if attached */}
                       {dm.linkedProductTitle && (
                         <div className="p-3 rounded-xl bg-emerald-50/60 border border-emerald-200 flex items-center justify-between gap-3">
                           <div className="flex items-center gap-3">
@@ -764,7 +817,7 @@ export function ProfileDashboardModal() {
                             )}
                             <div>
                               <div className="text-[10px] font-bold uppercase text-emerald-700">
-                                Bağlanan Vitrin İlanı
+                                {t("Bağlanan Vitrin İlanı", "Linked Listing")}
                               </div>
                               <div className="text-xs font-bold text-slate-900">
                                 {dm.linkedProductTitle}
@@ -785,13 +838,12 @@ export function ProfileDashboardModal() {
                               }}
                               className="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-xs font-bold text-emerald-800 hover:bg-emerald-100 cursor-pointer"
                             >
-                              İlanı Aç
+                              {t("İlanı Aç", "Open Listing")}
                             </button>
                           )}
                         </div>
                       )}
 
-                      {/* Replies Thread */}
                       {dm.replies.length > 0 && (
                         <div className="space-y-2 pl-4 border-l-2 border-emerald-500">
                           {dm.replies.map((rep) => (
@@ -811,7 +863,6 @@ export function ProfileDashboardModal() {
                         </div>
                       )}
 
-                      {/* Reply Input */}
                       <form
                         onSubmit={(e) => handleReplySubmit(e, dm.id)}
                         className="flex gap-2"
@@ -825,7 +876,10 @@ export function ProfileDashboardModal() {
                               [dm.id]: e.target.value,
                             }))
                           }
-                          placeholder="Mesaja yanıt yaz (Örn: Yarın saat 13:00'te Çelik Kafe önünde buluşalım)..."
+                          placeholder={t(
+                            "Mesaja yanıt yaz (Örn: Yarın saat 13:00'te Çelik Kafe önünde buluşalım)...",
+                            "Write a reply (e.g. Let's meet at Çelik Cafe tomorrow at 13:00)..."
+                          )}
                           className="flex-1 px-3.5 py-2 text-xs rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-emerald-500"
                         />
                         <button
@@ -833,7 +887,7 @@ export function ProfileDashboardModal() {
                           className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-600 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <Send className="w-3.5 h-3.5" />
-                          <span>Yanıtla</span>
+                          <span>{t("Yanıtla", "Reply")}</span>
                         </button>
                       </form>
                     </div>
