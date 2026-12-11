@@ -10,11 +10,11 @@ export function ToastContainer() {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none">
+    <div className="fixed top-4 right-4 z-[60] flex flex-col gap-2.5 max-w-xs sm:max-w-sm w-full pointer-events-none px-3 sm:px-0">
       {toasts.map((t) => (
         <div
           key={t.id}
-          className="pointer-events-auto p-4 rounded-2xl bg-slate-900 text-white border border-slate-700 shadow-2xl flex items-start gap-3 animate-in fade-in slide-in-from-bottom-3 duration-200"
+          className="pointer-events-auto p-3.5 rounded-2xl bg-slate-900/95 backdrop-blur-sm text-white border border-slate-700 shadow-2xl flex items-start gap-3 animate-in fade-in slide-in-from-top-3 duration-200"
         >
           <div className="w-7 h-7 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
             {t.type === "info" ? (

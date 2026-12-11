@@ -407,16 +407,17 @@ export function AddListingModal() {
                       key={preset.url}
                       type="button"
                       onClick={() => togglePreset(preset.url)}
-                      className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                      className={`relative aspect-square rounded-xl overflow-hidden border-2 bg-slate-100 transition-all cursor-pointer ${
                         isSelected
                           ? "border-emerald-600 ring-2 ring-emerald-500/30 scale-105"
-                          : "border-slate-200 opacity-75 hover:opacity-100"
+                          : "border-slate-200 opacity-85 hover:opacity-100"
                       }`}
                       title={preset.label}
                     >
                       <img
                         src={preset.url}
                         alt={preset.label}
+                        loading="eager"
                         className="w-full h-full object-cover"
                       />
                       {isSelected && (

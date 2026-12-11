@@ -275,7 +275,10 @@ export function AuthScreen() {
             <Globe className="w-3.5 h-3.5 text-slate-500 ml-1.5 mr-0.5" />
             <button
               type="button"
-              onClick={() => setLang("tr")}
+              onClick={() => {
+                setLang("tr");
+                setError(null);
+              }}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 lang === "tr"
                   ? "bg-white text-slate-900 shadow-sm"
@@ -286,7 +289,10 @@ export function AuthScreen() {
             </button>
             <button
               type="button"
-              onClick={() => setLang("en")}
+              onClick={() => {
+                setLang("en");
+                setError(null);
+              }}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                 lang === "en"
                   ? "bg-white text-emerald-700 shadow-sm"

@@ -90,30 +90,30 @@ export function Navbar() {
     <>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-[72px] flex items-center justify-between gap-2.5 lg:gap-4">
+          <div className="h-[72px] flex items-center justify-between gap-2 lg:gap-3 min-w-0">
             {/* 1. LEFT: [APP_NAME] Logo & Campus Badge */}
-            <div className="flex items-center gap-2.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => {
                   setActiveMainTab("vitrin");
                   setSearchQuery("");
                 }}
-                className="flex items-center gap-2.5 text-left group cursor-pointer"
+                className="flex items-center gap-2 text-left group cursor-pointer"
               >
-                <div className="w-10 h-10 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20 transition-colors">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-600 group-hover:bg-emerald-700 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20 transition-colors shrink-0">
                   <Recycle className="w-5 h-5 stroke-[2.3]" />
                 </div>
                 <div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-lg font-extrabold tracking-tight text-slate-900">
+                    <span className="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
                       {APP_NAME}
                     </span>
-                    <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="hidden 2xl:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
                       {CAMPUS_BADGE}
                     </span>
                     <span
-                      className={`hidden xl:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                      className={`hidden sm:inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold border ${
                         isFirestoreConnected
                           ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                           : "bg-amber-50 text-amber-700 border-amber-200"
@@ -134,15 +134,17 @@ export function Navbar() {
                             : "bg-amber-500"
                         }`}
                       />
-                      {isFirestoreConnected
-                        ? t("Canlı", "Live")
-                        : t("Bağlanıyor", "Connecting")}
+                      <span className="hidden xl:inline">
+                        {isFirestoreConnected
+                          ? t("Canlı", "Live")
+                          : t("Bağlanıyor", "Connecting")}
+                      </span>
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 hidden xl:block">
                     {t(
-                      "SDG 4 & SDG 12 Kampüs Pazaryeri",
-                      "SDG 4 & SDG 12 Campus Marketplace"
+                      "AGU Sümer Kampüsü • SDG 4 & 12",
+                      "AGU Sümer Campus • SDG 4 & 12"
                     )}
                   </p>
                 </div>
@@ -154,20 +156,20 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setActiveMainTab("vitrin")}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs lg:text-sm font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                   activeMainTab === "vitrin"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-200/60"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <ShoppingBag
-                  className={`w-4 h-4 ${
+                  className={`w-4 h-4 shrink-0 ${
                     activeMainTab === "vitrin"
                       ? "text-emerald-600"
                       : "text-slate-500"
                   }`}
                 />
-                <span>🛍️ {t("Vitrin", "Marketplace")}</span>
+                <span>{t("Vitrin", "Marketplace")}</span>
                 <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-bold">
                   {products.length}
                 </span>
@@ -176,42 +178,42 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setActiveMainTab("wishboard")}
-                className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs lg:text-sm font-semibold transition-all cursor-pointer ${
+                className={`flex items-center gap-1.5 px-2.5 lg:px-3 py-2 rounded-lg text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                   activeMainTab === "wishboard"
                     ? "bg-white text-slate-900 shadow-sm border border-slate-200/60"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <Pin
-                  className={`w-4 h-4 ${
+                  className={`w-4 h-4 shrink-0 ${
                     activeMainTab === "wishboard"
                       ? "text-emerald-600"
                       : "text-slate-500"
                   }`}
                 />
-                <span>📌 {t("İhtiyaç Panosu", "Wishboard")}</span>
+                <span>{t("İhtiyaç Panosu", "Wishboard")}</span>
               </button>
             </nav>
 
             {/* 3. CENTER: Global Search Bar */}
-            <div className="flex-1 max-w-sm hidden sm:block">
+            <div className="flex-1 min-w-0 max-w-xs xl:max-w-sm hidden sm:block">
               <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t(
-                    "Lab önlüğü, hesap makinesi, ders kitabı ara...",
-                    "Search lab coats, calculators, textbooks..."
+                    "Lab önlüğü, hesap makinesi, kitap ara...",
+                    "Search lab coats, calculators, books..."
                   )}
-                  className="w-full pl-10 pr-8 py-2.5 text-xs lg:text-sm rounded-xl bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200/80 focus:border-emerald-500 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                  className="w-full pl-9 pr-7 py-2 text-xs rounded-xl bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200/80 focus:border-emerald-500 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-md cursor-pointer"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-md cursor-pointer"
                     title={t("Aramayı Temizle", "Clear Search")}
                   >
                     <X className="w-3.5 h-3.5" />
@@ -221,12 +223,12 @@ export function Navbar() {
             </div>
 
             {/* 4. RIGHT: Action & User Area */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               {/* Language Switcher Pill (TR / EN) */}
               <button
                 type="button"
                 onClick={toggleLang}
-                className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 border border-slate-200/80 text-xs font-extrabold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 px-2 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/70 text-slate-700 border border-slate-200/80 text-xs font-extrabold transition-colors cursor-pointer"
                 title={t("Switch to English", "Türkçe'ye Geç")}
               >
                 <Globe className="w-3.5 h-3.5 text-emerald-600" />
@@ -241,7 +243,7 @@ export function Navbar() {
                     activeMainTab === "wishboard" ? "need" : "product"
                   )
                 }
-                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-xs sm:text-sm shadow-sm shadow-emerald-600/20 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-xs shadow-sm shadow-emerald-600/20 whitespace-nowrap transition-all cursor-pointer"
               >
                 <Plus className="w-4 h-4 stroke-[2.5]" />
                 <span>{t("İlan Ekle", "Post")}</span>
@@ -251,7 +253,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={openImpact}
-                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors cursor-pointer"
+                className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition-colors whitespace-nowrap cursor-pointer"
                 title={t("Kampüs Etkisi (Impact)", "Campus Impact")}
               >
                 <Leaf className="w-4 h-4" />
