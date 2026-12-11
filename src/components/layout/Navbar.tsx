@@ -202,25 +202,25 @@ export function Navbar() {
               </button>
             </nav>
 
-            {/* 3. CENTER: Global Search Bar */}
-            <div className="flex-1 min-w-0 max-w-xs xl:max-w-sm hidden lg:block">
+            {/* 3. CENTER: Global Search Bar (Wide on xl+, Full-width second row below xl) */}
+            <div className="flex-1 min-w-[240px] max-w-md hidden xl:block">
               <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={t(
-                    "Lab önlüğü, hesap makinesi, kitap ara...",
-                    "Search lab coats, calculators, books..."
+                    "Ürün, ders kitabı, lab önlüğü ara...",
+                    "Search items, textbooks, lab coats..."
                   )}
-                  className="w-full pl-9 pr-7 py-2 text-xs rounded-xl bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200/80 focus:border-emerald-500 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                  className="w-full pl-10 pr-8 py-2 text-xs sm:text-sm rounded-xl bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200/80 focus:border-emerald-500 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
                 />
                 {searchQuery && (
                   <button
                     type="button"
                     onClick={() => setSearchQuery("")}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-md cursor-pointer"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-0.5 rounded-md cursor-pointer"
                     title={t("Aramayı Temizle", "Clear Search")}
                   >
                     <X className="w-3.5 h-3.5" />
@@ -439,7 +439,7 @@ export function Navbar() {
                       {getInitials(currentUser.fullName)}
                     </div>
                   )}
-                  <div className="hidden lg:block text-left max-w-[115px]">
+                  <div className="hidden 2xl:block text-left max-w-[120px]">
                     <div className="text-xs font-bold text-slate-900 truncate">
                       {currentUser.fullName || t("AGÜ Öğrencisi", "AGU Student")}
                     </div>
@@ -586,8 +586,8 @@ export function Navbar() {
             </div>
           </div>
 
-          {/* Mobile View Switcher & Search Bar */}
-          <div className="pb-3 space-y-2.5 lg:hidden">
+          {/* Mobile View Switcher & Full-Width Search Bar (below xl) */}
+          <div className="pb-3 space-y-2.5 xl:hidden">
             <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200 md:hidden">
               <button
                 type="button"
@@ -622,10 +622,10 @@ export function Navbar() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t(
-                  "Lab önlüğü, hesap makinesi, ders kitabı ara...",
-                  "Search lab coats, calculators, textbooks..."
+                  "Ürün, ders kitabı, lab önlüğü ara...",
+                  "Search items, textbooks, lab coats..."
                 )}
-                className="w-full pl-9 pr-8 py-2 text-xs rounded-xl bg-slate-100 border border-slate-200 text-slate-900"
+                className="w-full pl-10 pr-8 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200/80 focus:border-emerald-500 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
               />
               {searchQuery && (
                 <button
