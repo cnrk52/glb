@@ -7,6 +7,7 @@ import {
   Heart,
   MapPin,
   MessageCircle,
+  Package,
   Send,
   ShieldCheck,
   Sparkles,
@@ -186,14 +187,24 @@ export function ProductDetailModal() {
             {/* LEFT COLUMN: Image Gallery */}
             <div className="lg:col-span-6 space-y-3">
               <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
-                <img
-                  src={
-                    selectedProduct.images[activeImageIndex] ||
-                    selectedProduct.images[0]
-                  }
-                  alt={selectedProduct.title}
-                  className="w-full h-full object-cover"
-                />
+                {selectedProduct.images[activeImageIndex] ||
+                selectedProduct.images[0] ? (
+                  <img
+                    src={
+                      selectedProduct.images[activeImageIndex] ||
+                      selectedProduct.images[0]
+                    }
+                    alt={selectedProduct.title}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-2 bg-gradient-to-br from-slate-100 to-slate-200/70 text-slate-400">
+                    <Package className="w-12 h-12 stroke-[1.5]" />
+                    <span className="text-xs font-semibold">
+                      {t("Fotoğraf Eklenmedi", "No Photo Added")}
+                    </span>
+                  </div>
+                )}
 
                 <div className="absolute top-3 left-3">
                   {selectedProduct.status === "available" ? (
@@ -292,18 +303,6 @@ export function ProductDetailModal() {
                     )}
                   </div>
                 </div>
-
-                {selectedProduct.retailPrice ? (
-                  <div className="text-xs text-slate-500">
-                    {t("Tahmini sıfır fiyatı:", "Estimated retail price:")}{" "}
-                    <strong className="text-slate-700">
-                      {selectedProduct.retailPrice.toLocaleString(
-                        lang === "en" ? "en-US" : "tr-TR"
-                      )}{" "}
-                      ₺
-                    </strong>
-                  </div>
-                ) : null}
 
                 {/* Description */}
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
@@ -586,21 +585,25 @@ export function ProductDetailModal() {
                         <label className="block text-[11px] font-semibold text-emerald-900 mb-1">
                           {t("Buluşma Noktası", "Meeting Spot")}
                         </label>
-                        <select
+                        <input
+                          type="text"
+                          list="campus-spots-reserve"
                           value={resHandover}
-                          onChange={(e) =>
-                            setResHandover(
-                              e.target.value as CampusHandoverPoint
-                            )
-                          }
+                          onChange={(e) => setResHandover(e.target.value)}
+                          placeholder={t(
+                            "Örn: Kütüphane Önü veya başka bir yer",
+                            "e.g. Library Entrance or custom spot"
+                          )}
                           className="w-full px-3 py-2 text-xs font-semibold rounded-xl border border-emerald-300 bg-white text-slate-800"
-                        >
+                        />
+                        <datalist id="campus-spots-reserve">
                           {CAMPUS_HANDOVER_POINTS.map((pt) => (
-                            <option key={pt.id} value={pt.id}>
-                              {getLocalizedHandoverName(pt.id, lang)}
-                            </option>
+                            <option
+                              key={pt.id}
+                              value={getLocalizedHandoverName(pt.id, lang)}
+                            />
                           ))}
-                        </select>
+                        </datalist>
                       </div>
                       <div>
                         <label className="block text-[11px] font-semibold text-emerald-900 mb-1">

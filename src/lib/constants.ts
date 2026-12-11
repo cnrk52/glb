@@ -103,6 +103,13 @@ export const CATEGORIES: {
     description: "AGU merch, kampüs tekstili ve ileri dönüşüm tasarım ürünleri",
     iconName: "Shirt",
   },
+  {
+    id: "other",
+    label: "Diğer",
+    shortLabel: "Diğer",
+    description: "Diğer tüm öğrenci ve kampüs eşyaları",
+    iconName: "MoreHorizontal",
+  },
 ];
 
 export const PRODUCT_CONDITIONS: {
@@ -113,9 +120,9 @@ export const PRODUCT_CONDITIONS: {
 }[] = [
   {
     id: "like_new",
-    label: "Yeni Gibi",
+    label: "Hiç Kullanılmadı",
     badgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    description: "Hiç kullanılmamış veya sadece 1-2 kez özenle kullanılmış.",
+    description: "Hiç kullanılmamış, sıfır kondisyonda.",
   },
   {
     id: "good",
@@ -173,7 +180,7 @@ export const NEED_URGENCY_CONFIG: Record<
   { label: string; badgeClass: string; dotClass: string }
 > = {
   urgent_lab: {
-    label: "Acil - Yarın Lab Var",
+    label: "Acil",
     badgeClass: "bg-rose-50 text-rose-700 border-rose-200",
     dotClass: "bg-rose-500 animate-pulse",
   },

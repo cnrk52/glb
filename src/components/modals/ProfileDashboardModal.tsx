@@ -269,11 +269,17 @@ export function ProfileDashboardModal() {
                       key={prod.id}
                       className="p-4 rounded-2xl bg-white border border-slate-200 flex gap-4 items-start shadow-sm"
                     >
-                      <img
-                        src={prod.images[0]}
-                        alt={prod.title}
-                        className="w-24 h-24 rounded-xl object-cover shrink-0 border border-slate-100"
-                      />
+                      {prod.images[0] ? (
+                        <img
+                          src={prod.images[0]}
+                          alt={prod.title}
+                          className="w-24 h-24 rounded-xl object-cover shrink-0 border border-slate-100"
+                        />
+                      ) : (
+                        <div className="w-24 h-24 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center shrink-0 border border-slate-200">
+                          <Package className="w-6 h-6" />
+                        </div>
+                      )}
                       <div className="flex-1 min-w-0 space-y-2">
                         <div className="flex items-start justify-between gap-2">
                           <h4 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2">
@@ -471,11 +477,17 @@ export function ProfileDashboardModal() {
                         className="p-4 rounded-2xl bg-white border border-slate-200 space-y-3 shadow-sm"
                       >
                         <div className="flex items-center gap-3">
-                          <img
-                            src={off.productImage}
-                            alt={off.productTitle}
-                            className="w-12 h-12 rounded-xl object-cover shrink-0"
-                          />
+                          {off.productImage ? (
+                            <img
+                              src={off.productImage}
+                              alt={off.productTitle}
+                              className="w-12 h-12 rounded-xl object-cover shrink-0"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center shrink-0">
+                              <Package className="w-5 h-5" />
+                            </div>
+                          )}
                           <div className="min-w-0 flex-1">
                             <div className="text-xs font-bold text-slate-900 truncate">
                               {off.productTitle}

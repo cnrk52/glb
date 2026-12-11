@@ -482,27 +482,43 @@ export function NeedDetailModal() {
                 </div>
               )}
 
-              {/* Handover Point Selector */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  {t("Kampüs Teslim Noktası Önerin", "Suggested Handover Spot")}
+              {/* Handover Point Selector (Optional + Custom) */}
+              <div className="space-y-2">
+                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  {t("Kampüs Teslim Noktası Önerin", "Suggested Handover Spot")}{" "}
+                  <span className="font-normal lowercase text-slate-400">
+                    ({t("opsiyonel", "optional")})
+                  </span>
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {CAMPUS_HANDOVER_POINTS.map((pt) => (
-                    <button
-                      key={pt.id}
-                      type="button"
-                      onClick={() => setHandoverPoint(pt.id)}
-                      className={`p-2 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
-                        handoverPoint === pt.id
-                          ? "bg-emerald-50 border-emerald-500 text-emerald-900"
-                          : "bg-white border-slate-200 text-slate-600"
-                      }`}
-                    >
-                      📍 {getLocalizedHandoverName(pt.id, lang)}
-                    </button>
-                  ))}
+                  {CAMPUS_HANDOVER_POINTS.map((pt) => {
+                    const isSelected = handoverPoint === pt.id;
+                    return (
+                      <button
+                        key={pt.id}
+                        type="button"
+                        onClick={() => setHandoverPoint(isSelected ? "" : pt.id)}
+                        className={`p-2 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
+                          isSelected
+                            ? "bg-emerald-50 border-emerald-500 text-emerald-900"
+                            : "bg-white border-slate-200 text-slate-600"
+                        }`}
+                      >
+                        📍 {getLocalizedHandoverName(pt.id, lang)}
+                      </button>
+                    );
+                  })}
                 </div>
+                <input
+                  type="text"
+                  value={handoverPoint}
+                  onChange={(e) => setHandoverPoint(e.target.value)}
+                  placeholder={t(
+                    "Veya başka bir teslim yeri yaz (opsiyonel)",
+                    "Or type another meeting spot (optional)"
+                  )}
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-emerald-500"
+                />
               </div>
 
               {/* Direct Message Input */}

@@ -871,18 +871,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       category: input.category,
       condition: input.condition,
       status: "available",
-      images:
-        input.images.length > 0
-          ? input.images
-          : [
-              "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=900&q=80",
-            ],
+      images: input.images,
       sellerId: currentUser.id,
       sellerName: currentUser.fullName,
       sellerDepartment: currentUser.department,
       sellerAvatar: currentUser.avatarUrl,
       sellerRating: currentUser.rating || 5.0,
-      handoverPoint: input.handoverPoint,
+      handoverPoint: input.handoverPoint.trim(),
       createdAt: "Şimdi",
       favoriteCount: 1,
       favoritedBy: [currentUser.id],

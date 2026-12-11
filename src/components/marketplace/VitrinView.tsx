@@ -13,6 +13,8 @@ import {
   LayoutGrid,
   MapPin,
   MessageCircle,
+  MoreHorizontal,
+  Package,
   Recycle,
   RotateCcw,
   Shirt,
@@ -45,7 +47,7 @@ import {
 } from "@/lib/i18n";
 
 type SortOption = "newest" | "price_asc" | "price_desc" | "free_only";
-type PriceTypeFilter = "all" | "paid" | "free" | "borrow";
+type PriceTypeFilter = "all" | "paid" | "free";
 
 export function VitrinView() {
   const {
@@ -108,6 +110,8 @@ export function VitrinView() {
         return <Coffee className="w-4 h-4" />;
       case "Shirt":
         return <Shirt className="w-4 h-4" />;
+      case "MoreHorizontal":
+        return <MoreHorizontal className="w-4 h-4" />;
       default:
         return <LayoutGrid className="w-4 h-4" />;
     }
@@ -137,12 +141,8 @@ export function VitrinView() {
       list = list.filter((p) => selectedConditions.includes(p.condition));
     }
 
-    if (priceType === "borrow") {
-      list = list.filter((p) => p.listingType === "borrow");
-    } else if (priceType === "free" || sortBy === "free_only") {
-      list = list.filter(
-        (p) => (p.isFree || p.price === 0) && p.listingType !== "borrow"
-      );
+    if (priceType === "free" || sortBy === "free_only") {
+      list = list.filter((p) => p.isFree || p.price === 0);
     } else if (priceType === "paid") {
       list = list.filter((p) => !p.isFree && p.price > 0);
     }
@@ -247,7 +247,7 @@ export function VitrinView() {
                 {freeProductsCount}
               </div>
               <div className="text-[11px] text-emerald-100">
-                {t("Ücretsiz / Ödünç Ürün", "Free / Borrow Items")}
+                {t("Ücretsiz / Bağış Ürün", "Free / Donation Items")}
               </div>
             </div>
             <button
@@ -502,7 +502,7 @@ export function VitrinView() {
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-600">
                   {t("Paylaşım / Fiyat Türü", "Listing / Price Type")}
                 </label>
-                <div className="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-xl">
+                <div className="grid grid-cols-3 gap-1.5 p-1 bg-slate-100 rounded-xl">
                   <button
                     type="button"
                     onClick={() => {
@@ -541,20 +541,6 @@ export function VitrinView() {
                     }`}
                   >
                     {t("Ücretsiz", "Free")}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPriceType("borrow");
-                      if (sortBy === "free_only") setSortBy("newest");
-                    }}
-                    className={`py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                      priceType === "borrow"
-                        ? "bg-sky-600 text-white shadow-sm"
-                        : "text-sky-700"
-                    }`}
-                  >
-                    {t("Ödünç", "Borrow")}
                   </button>
                 </div>
               </div>
@@ -710,11 +696,20 @@ function ProductCard({
     >
       {/* Image Container */}
       <div className="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden">
-        <img
-          src={product.images[0]}
-          alt={product.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-        />
+        {product.images[0] ? (
+          <img
+            src={product.images[0]}
+            alt={product.title}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center gap-1.5 bg-gradient-to-br from-slate-100 to-slate-200/70 text-slate-400">
+            <Package className="w-8 h-8 stroke-[1.6]" />
+            <span className="text-[11px] font-semibold">
+              {t("Fotoğraf Eklenmedi", "No Photo")}
+            </span>
+          </div>
+        )}
 
         {/* Top Left Badges: Status & Condition */}
         <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5">

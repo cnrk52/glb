@@ -16,21 +16,22 @@ const CATEGORY_EN: Record<ProductCategory, { label: string; shortLabel: string }
   electronics: { label: "Electronics & Hardware", shortLabel: "Electronics" },
   campus_life: { label: "Campus Life & Dorm", shortLabel: "Campus & Dorm" },
   clothing_upcycling: { label: "Clothing & Upcycling", shortLabel: "Clothing" },
+  other: { label: "Other", shortLabel: "Other" },
 };
 
 const CONDITION_EN: Record<ProductCondition, string> = {
-  like_new: "Like New",
+  like_new: "Brand New / Unused",
   good: "Good",
-  fair: "Fair / Used",
+  fair: "Used",
 };
 
 const URGENCY_EN: Record<NeedUrgency, string> = {
-  urgent_lab: "Urgent - Lab Tomorrow",
+  urgent_lab: "Urgent",
   this_week: "Needed This Week",
   normal: "Normal",
 };
 
-const HANDOVER_EN: Record<CampusHandoverPoint, { label: string; zone: string }> = {
+const HANDOVER_EN: Record<string, { label: string; zone: string }> = {
   "Kütüphane Önü": {
     label: "Library Entrance",
     zone: "Central Campus - Main Study Area",
@@ -105,7 +106,7 @@ export function getLocalizedUrgencyLabel(
   lang: Language
 ): string {
   if (lang === "en") return URGENCY_EN[urgency] || urgency;
-  if (urgency === "urgent_lab") return "Acil - Yarın Lab Var";
+  if (urgency === "urgent_lab") return "Acil";
   if (urgency === "this_week") return "Bu Hafta Lazım";
   return "Normal";
 }
@@ -114,6 +115,9 @@ export function getLocalizedHandoverName(
   point: CampusHandoverPoint,
   lang: Language
 ): string {
+  if (!point || !point.trim()) {
+    return lang === "en" ? "Flexible / Agreed on Campus" : "Konuşulur (Esnek)";
+  }
   if (lang === "en") return HANDOVER_EN[point]?.label || point;
   return point;
 }

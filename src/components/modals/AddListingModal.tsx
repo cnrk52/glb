@@ -3,13 +3,12 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
-  Check,
+  EyeOff,
   Gift,
   Image as ImageIcon,
   MapPin,
   Pin,
   Plus,
-  Repeat,
   ShoppingBag,
   Sparkles,
   Tag,
@@ -20,12 +19,10 @@ import {
   CAMPUS_HANDOVER_POINTS,
   CATEGORIES,
   NEED_URGENCY_CONFIG,
-  PRESET_ITEM_IMAGES,
   PRODUCT_CONDITIONS,
 } from "@/lib/constants";
 import {
   BudgetPreferenceType,
-  CampusHandoverPoint,
   ListingType,
   NeedUrgency,
   ProductCategory,
@@ -57,25 +54,23 @@ export function AddListingModal() {
 
   const [mode, setMode] = useState<"product" | "need">("product");
 
+  // Option A: Product State
   const [prodTitle, setProdTitle] = useState("");
   const [prodCategory, setProdCategory] =
     useState<Exclude<ProductCategory, "all">>("lab_stationery");
   const [prodCondition, setProdCondition] =
     useState<ProductCondition>("like_new");
-  const [listingType, setListingType] = useState<ListingType>("sale");
+  const [listingType, setListingType] = useState<Exclude<ListingType, "borrow">>("sale");
   const [retailPrice, setRetailPrice] = useState("");
   const [prodPrice, setProdPrice] = useState("250");
-  const [prodHandover, setProdHandover] =
-    useState<CampusHandoverPoint>("Kütüphane Önü");
-  const [prodCourseCode, setProdCourseCode] = useState("");
+  const [prodHandover, setProdHandover] = useState<string>("");
   const [prodDescription, setProdDescription] = useState("");
-  const [selectedImages, setSelectedImages] = useState<string[]>([
-    PRESET_ITEM_IMAGES[0].url,
-  ]);
+  const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [imageError, setImageError] = useState<string | null>(null);
   const [isCompressing, setIsCompressing] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Option B: Need Post State
   const [needTitle, setNeedTitle] = useState("");
   const [needCategory, setNeedCategory] =
     useState<Exclude<ProductCategory, "all">>("lab_stationery");
@@ -83,9 +78,7 @@ export function AddListingModal() {
   const [budgetType, setBudgetType] =
     useState<BudgetPreferenceType>("free_borrow");
   const [maxBudget, setMaxBudget] = useState("150");
-  const [needHandover, setNeedHandover] =
-    useState<CampusHandoverPoint>("Kütüphane Önü");
-  const [needCourseCode, setNeedCourseCode] = useState("");
+  const [needHandover, setNeedHandover] = useState<string>("");
   const [needDescription, setNeedDescription] = useState("");
 
   useEffect(() => {
@@ -157,22 +150,6 @@ export function AddListingModal() {
     }
   };
 
-  const togglePreset = (url: string) => {
-    setImageError(null);
-    if (selectedImages.includes(url)) {
-      setSelectedImages((prev) => prev.filter((u) => u !== url));
-    } else if (selectedImages.length >= MAX_IMAGES) {
-      setImageError(
-        t(
-          `En fazla ${MAX_IMAGES} fotoğraf ekleyebilirsin.`,
-          `You can add up to ${MAX_IMAGES} photos.`
-        )
-      );
-    } else {
-      setSelectedImages((prev) => [...prev, url]);
-    }
-  };
-
   const removeImage = (index: number) => {
     setImageError(null);
     setSelectedImages((prev) => prev.filter((_, i) => i !== index));
@@ -187,8 +164,8 @@ export function AddListingModal() {
       description:
         prodDescription.trim() ||
         t(
-          "AGÜ Sümer Kampüsü içinde elden teslim edilecek temiz akademik materyal.",
-          "Clean academic item available for in-person handover at AGU Sümer Campus."
+          "AGÜ Sümer Kampüsü içinde elden teslim edilecek temiz ürün.",
+          "Clean item available for in-person campus handover."
         ),
       price: listingType === "sale" ? Math.max(0, Number(prodPrice) || 0) : 0,
       listingType,
@@ -196,14 +173,14 @@ export function AddListingModal() {
       category: prodCategory,
       condition: prodCondition,
       images: selectedImages,
-      handoverPoint: prodHandover,
-      courseCode: prodCourseCode,
+      handoverPoint: prodHandover.trim(),
     });
 
     setProdTitle("");
     setProdDescription("");
-    setProdCourseCode("");
+    setProdHandover("");
     setRetailPrice("");
+    setSelectedImages([]);
     setImageError(null);
     closeAddListingModal();
   };
@@ -232,13 +209,12 @@ export function AddListingModal() {
       budgetType,
       maxBudget: budgetType === "max_price" ? Number(maxBudget) : undefined,
       budgetLabel,
-      handoverPreference: needHandover,
-      courseCode: needCourseCode,
+      handoverPreference: needHandover.trim(),
     });
 
     setNeedTitle("");
     setNeedDescription("");
-    setNeedCourseCode("");
+    setNeedHandover("");
     closeAddListingModal();
   };
 
@@ -288,7 +264,7 @@ export function AddListingModal() {
               </div>
               <div>
                 <div className="text-xs sm:text-sm font-bold text-slate-900">
-                  {t("Ürün Sat / Ücretsiz Ver", "Sell / Give Away / Lend")}
+                  {t("Ürün Sat / Ücretsiz Ver", "Sell / Give Away")}
                 </div>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   {t(
@@ -323,7 +299,7 @@ export function AddListingModal() {
                 </div>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   {t(
-                    "Aradığın veya ödünç istediğin ürünü İhtiyaç Panosuna yaz",
+                    "Aradığın ürünü İhtiyaç Panosuna yaz",
                     "Ask campus peers on the Wishboard for an item you need"
                   )}
                 </p>
@@ -338,12 +314,16 @@ export function AddListingModal() {
             onSubmit={handleProductSubmit}
             className="p-6 space-y-5 max-h-[72vh] overflow-y-auto"
           >
+            {/* User Photo Upload ONLY (No auto/preset stock photos) */}
             <div>
               <div className="flex items-center justify-between mb-2 gap-2">
                 <label className="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                   <ImageIcon className="w-3.5 h-3.5 text-emerald-600" />
                   <span>
-                    {t("Ürün Fotoğrafları", "Item Photos")} ({selectedImages.length}/{MAX_IMAGES})
+                    {t("Ürün Fotoğrafları", "Item Photos")} ({selectedImages.length}/{MAX_IMAGES}){" "}
+                    <span className="font-normal lowercase text-slate-400">
+                      ({t("opsiyonel", "optional")})
+                    </span>
                   </span>
                 </label>
                 <input
@@ -354,27 +334,36 @@ export function AddListingModal() {
                   onChange={handleFileUpload}
                   className="hidden"
                 />
-                <button
-                  type="button"
-                  disabled={isCompressing || selectedImages.length >= MAX_IMAGES}
-                  onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                >
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>
-                    {isCompressing
-                      ? t("Sıkıştırılıyor...", "Compressing...")
-                      : t("Cihazdan Yükle (Çoklu)", "Upload Photos")}
-                  </span>
-                </button>
               </div>
 
+              <button
+                type="button"
+                disabled={isCompressing || selectedImages.length >= MAX_IMAGES}
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full p-4 rounded-2xl border-2 border-dashed border-slate-200 hover:border-emerald-400 bg-slate-50/70 hover:bg-emerald-50/40 transition-all flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                  <Upload className="w-4 h-4" />
+                </div>
+                <div className="text-xs font-bold text-slate-800">
+                  {isCompressing
+                    ? t("Fotoğraflar sıkıştırılıyor...", "Compressing photos...")
+                    : t("Cihazdan Fotoğraf Yükle (Çoklu Seçim)", "Upload Photos from Device")}
+                </div>
+                <p className="text-[11px] text-slate-400">
+                  {t(
+                    "En fazla 5 fotoğraf ekleyebilirsin (otomatik sıkıştırılır).",
+                    "Add up to 5 photos (auto-compressed)."
+                  )}
+                </p>
+              </button>
+
               {selectedImages.length > 0 && (
-                <div className="flex flex-wrap gap-2 mb-3">
+                <div className="flex flex-wrap gap-2 mt-3">
                   {selectedImages.map((url, idx) => (
                     <div
                       key={`${idx}-${url.slice(-16)}`}
-                      className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-emerald-500"
+                      className="relative w-16 h-16 rounded-xl overflow-hidden border-2 border-emerald-500 bg-slate-100"
                     >
                       <img src={url} alt="" className="w-full h-full object-cover" />
                       {idx === 0 && (
@@ -396,79 +385,30 @@ export function AddListingModal() {
               )}
 
               {imageError && (
-                <p className="text-xs text-rose-600 font-medium mb-2">{imageError}</p>
+                <p className="text-xs text-rose-600 font-medium mt-2">{imageError}</p>
               )}
+            </div>
 
-              <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                {PRESET_ITEM_IMAGES.map((preset) => {
-                  const isSelected = selectedImages.includes(preset.url);
-                  return (
-                    <button
-                      key={preset.url}
-                      type="button"
-                      onClick={() => togglePreset(preset.url)}
-                      className={`relative aspect-square rounded-xl overflow-hidden border-2 bg-slate-100 transition-all cursor-pointer ${
-                        isSelected
-                          ? "border-emerald-600 ring-2 ring-emerald-500/30 scale-105"
-                          : "border-slate-200 opacity-85 hover:opacity-100"
-                      }`}
-                      title={preset.label}
-                    >
-                      <img
-                        src={preset.url}
-                        alt={preset.label}
-                        loading="eager"
-                        className="w-full h-full object-cover"
-                      />
-                      {isSelected && (
-                        <div className="absolute inset-0 bg-emerald-900/30 flex items-center justify-center">
-                          <Check className="w-4 h-4 text-white stroke-[3]" />
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="text-[11px] text-slate-400 mt-2">
-                {t(
-                  "Yüklenen fotoğraflar otomatik sıkıştırılır (max 800px, JPEG %70). Hazır görselleri tıklayarak ekleyip çıkarabilirsin.",
-                  "Uploaded photos are auto-compressed (max 800px). Click preset icons to toggle them."
+            {/* Product Title (Course Code Removed) */}
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                {t("İlan Başlığı", "Listing Title")}{" "}
+                <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={prodTitle}
+                onChange={(e) => setProdTitle(e.target.value)}
+                placeholder={t(
+                  "Örn: Casio fx-991EX Hesap Makinesi / L Beden Lab Önlüğü",
+                  "e.g. Casio fx-991EX Calculator / Size L Lab Coat"
                 )}
-              </p>
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
+              />
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-4">
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  {t("İlan Başlığı", "Listing Title")}{" "}
-                  <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={prodTitle}
-                  onChange={(e) => setProdTitle(e.target.value)}
-                  placeholder={t(
-                    "Örn: Casio fx-991EX Hesap Makinesi / L Beden Lab Önlüğü",
-                    "e.g. Casio fx-991EX Calculator / Size L Lab Coat"
-                  )}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  {t("İlgili Ders Kodu", "Course Code")}
-                </label>
-                <input
-                  type="text"
-                  value={prodCourseCode}
-                  onChange={(e) => setProdCourseCode(e.target.value)}
-                  placeholder={t("Örn: CHEM 101, MATH 102", "e.g. CHEM 101, MATH 102")}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-            </div>
-
+            {/* Category & Condition */}
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
@@ -495,13 +435,13 @@ export function AddListingModal() {
                 <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                   {t("Ürün Durumu", "Item Condition")}
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-3 gap-1.5">
                   {PRODUCT_CONDITIONS.map((cond) => (
                     <button
                       key={cond.id}
                       type="button"
                       onClick={() => setProdCondition(cond.id)}
-                      className={`py-2 px-2 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                      className={`py-2 px-1.5 rounded-xl text-[11px] font-semibold border transition-all cursor-pointer ${
                         prodCondition === cond.id
                           ? "bg-emerald-50 border-emerald-500 text-emerald-800"
                           : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
@@ -514,6 +454,7 @@ export function AddListingModal() {
               </div>
             </div>
 
+            {/* Listing Type: Ücretli vs Ücretsiz (Borrow removed) */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
@@ -524,42 +465,30 @@ export function AddListingModal() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
                   onClick={() => setListingType("sale")}
-                  className={`py-2.5 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     listingType === "sale"
                       ? "bg-white border-slate-900 text-slate-900 shadow-sm"
                       : "bg-transparent border-slate-200 text-slate-500"
                   }`}
                 >
                   <Tag className="w-4 h-4" />
-                  <span>{t("Ücretli", "For Sale")}</span>
+                  <span>{t("Ücretli (Satış)", "For Sale")}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setListingType("free")}
-                  className={`py-2.5 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                     listingType === "free"
                       ? "bg-emerald-600 border-emerald-600 text-white shadow-sm"
                       : "bg-white border-slate-200 text-emerald-700"
                   }`}
                 >
                   <Gift className="w-4 h-4" />
-                  <span>{t("Ücretsiz", "Free")}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setListingType("borrow")}
-                  className={`py-2.5 px-2 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                    listingType === "borrow"
-                      ? "bg-sky-600 border-sky-600 text-white shadow-sm"
-                      : "bg-white border-slate-200 text-sky-700"
-                  }`}
-                >
-                  <Repeat className="w-4 h-4" />
-                  <span>{t("Ödünç Ver", "Lend")}</span>
+                  <span>{t("Ücretsiz Paylaş", "Give Away Free")}</span>
                 </button>
               </div>
 
@@ -588,25 +517,16 @@ export function AddListingModal() {
                   )}
                 </div>
               )}
-              {listingType === "borrow" && (
-                <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 font-medium">
-                  🔁{" "}
-                  {t(
-                    "Bu ürün ÖDÜNÇ rozetiyle yayınlanır; kullanım sonrası sana iade edilmek üzere kampüste elden verilir.",
-                    "Listed with a BORROW badge — handed over on campus to be returned to you after use."
-                  )}
-                </div>
-              )}
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1">
-                  {t("Tahmini Sıfır Fiyatı (TL)", "Estimated Retail Price (TL)")}{" "}
-                  <span className="font-normal text-slate-400">
-                    —{" "}
-                    {t(
-                      "opsiyonel, kampüs tasarruf hesabında kullanılır",
-                      "optional, used for campus savings impact"
-                    )}
+              {/* Private Estimated Retail Price (Hidden from other users) */}
+              <div className="pt-1">
+                <label className="block text-xs font-semibold text-slate-600 mb-1 flex flex-wrap items-center gap-1.5">
+                  <span>
+                    {t("Tahmini Sıfır Fiyatı (TL)", "Estimated Retail Price (TL)")}
+                  </span>
+                  <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-md bg-slate-200/80 text-slate-600">
+                    <EyeOff className="w-3 h-3" />
+                    {t("Diğer kullanıcılara görünmez", "Hidden from other users")}
                   </span>
                 </label>
                 <input
@@ -615,47 +535,68 @@ export function AddListingModal() {
                   value={retailPrice}
                   onChange={(e) => setRetailPrice(e.target.value)}
                   placeholder={t(
-                    "Örn: 900 (yeni alındığında ne kadar?)",
-                    "e.g. 900 (approx. brand new price)"
+                    "Örn: 900 (Opsiyonel — sadece kampüs tasarruf hesabı için)",
+                    "e.g. 900 (Optional — used only for campus savings impact)"
                   )}
                   className="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-200 bg-white focus:outline-none focus:border-emerald-500"
                 />
+                <p className="text-[11px] text-slate-400 mt-1">
+                  {t(
+                    "Bu bilgi ilan sayfasında diğer kullanıcılara gösterilmez; yalnızca kampüs toplam tasarruf istatistiği için kullanılır.",
+                    "This value is never shown to other users; it is strictly used to calculate total campus savings."
+                  )}
+                </p>
               </div>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5 flex items-center gap-1.5">
+            {/* Optional Campus Handover Location + Custom Input */}
+            <div className="space-y-2.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-emerald-600" />
                 <span>
-                  {t(
-                    "Tercih Edilen Sümer Kampüsü Teslim Noktası",
-                    "Preferred Sümer Campus Handover Spot"
-                  )}
+                  {t("Tercih Edilen Teslim Noktası", "Preferred Handover Location")}{" "}
+                  <span className="font-normal lowercase text-slate-400">
+                    ({t("opsiyonel", "optional")})
+                  </span>
                 </span>
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {CAMPUS_HANDOVER_POINTS.map((pt) => (
-                  <button
-                    key={pt.id}
-                    type="button"
-                    onClick={() => setProdHandover(pt.id)}
-                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                      prodHandover === pt.id
-                        ? "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold"
-                        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
-                    }`}
-                  >
-                    <div className="text-xs font-semibold">
-                      {getLocalizedHandoverName(pt.id, lang)}
-                    </div>
-                    <div className="text-[10px] text-slate-500 truncate">
-                      {getLocalizedHandoverZone(pt.id, lang)}
-                    </div>
-                  </button>
-                ))}
+                {CAMPUS_HANDOVER_POINTS.map((pt) => {
+                  const isSelected = prodHandover === pt.id;
+                  return (
+                    <button
+                      key={pt.id}
+                      type="button"
+                      onClick={() => setProdHandover(isSelected ? "" : pt.id)}
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        isSelected
+                          ? "bg-emerald-50 border-emerald-500 text-emerald-900 font-bold"
+                          : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      <div className="text-xs font-semibold">
+                        {getLocalizedHandoverName(pt.id, lang)}
+                      </div>
+                      <div className="text-[10px] text-slate-500 truncate">
+                        {getLocalizedHandoverZone(pt.id, lang)}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
+              <input
+                type="text"
+                value={prodHandover}
+                onChange={(e) => setProdHandover(e.target.value)}
+                placeholder={t(
+                  "Veya başka bir teslim yeri yaz (Örn: Öğrenci Köyü, Yurt Önü — boş bırakılabilir)",
+                  "Or enter another location (e.g. Student Village, Dorm — optional)"
+                )}
+                className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-emerald-500"
+              />
             </div>
 
+            {/* Description */}
             <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
                 {t("Açıklama & Teslim Notu", "Description & Pickup Notes")}
@@ -665,8 +606,8 @@ export function AddListingModal() {
                 value={prodDescription}
                 onChange={(e) => setProdDescription(e.target.value)}
                 placeholder={t(
-                  "Ürünün detaylarını, hangi ders için uygun olduğunu ve kampüste hangi saatlerde teslim edebileceğini yaz...",
-                  "Describe the item, relevant courses, and when you're available on campus..."
+                  "Ürünün detaylarını ve kampüste hangi saatlerde teslim edebileceğini yaz...",
+                  "Describe the item and when you're available on campus..."
                 )}
                 className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
               />
@@ -690,41 +631,27 @@ export function AddListingModal() {
             </div>
           </form>
         ) : (
-          /* OPTION B: NEED POST */
+          /* OPTION B: NEED POST (Course code removed, optional/custom location, "Other" category, "Acil" urgency) */
           <form
             onSubmit={handleNeedSubmit}
             className="p-6 space-y-5 max-h-[72vh] overflow-y-auto"
           >
-            <div className="grid sm:grid-cols-3 gap-4">
-              <div className="sm:col-span-2">
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  {t("Aradığın Ürün / İhtiyaç Başlığı", "Needed Item Title")}{" "}
-                  <span className="text-rose-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={needTitle}
-                  onChange={(e) => setNeedTitle(e.target.value)}
-                  placeholder={t(
-                    "Örn: Perşembe Kimya Labı için L beden önlük lazım",
-                    "e.g. Need a size L lab coat for Thursday Chemistry Lab"
-                  )}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                  {t("Ders Kodu (Opsiyonel)", "Course Code (Optional)")}
-                </label>
-                <input
-                  type="text"
-                  value={needCourseCode}
-                  onChange={(e) => setNeedCourseCode(e.target.value)}
-                  placeholder={t("Örn: CHEM 101", "e.g. CHEM 101")}
-                  className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
-                />
-              </div>
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
+                {t("Aradığın Ürün / İhtiyaç Başlığı", "Needed Item Title")}{" "}
+                <span className="text-rose-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={needTitle}
+                onChange={(e) => setNeedTitle(e.target.value)}
+                placeholder={t(
+                  "Örn: Perşembe Kimya Labı için L beden önlük lazım",
+                  "e.g. Need a size L lab coat for Thursday Chemistry Lab"
+                )}
+                className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
+              />
             </div>
 
             <div className="grid sm:grid-cols-2 gap-4">
@@ -829,26 +756,43 @@ export function AddListingModal() {
               )}
             </div>
 
-            <div>
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-1.5">
-                {t("Nerede Teslim Alabilirsin?", "Preferred Pickup Spot")}
+            {/* Optional Preferred Pickup Spot + Custom Input */}
+            <div className="space-y-2.5">
+              <label className="block text-xs font-bold uppercase tracking-wider text-slate-700">
+                {t("Nerede Teslim Alabilirsin?", "Preferred Pickup Spot")}{" "}
+                <span className="font-normal lowercase text-slate-400">
+                  ({t("opsiyonel", "optional")})
+                </span>
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {CAMPUS_HANDOVER_POINTS.map((pt) => (
-                  <button
-                    key={pt.id}
-                    type="button"
-                    onClick={() => setNeedHandover(pt.id)}
-                    className={`p-2 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
-                      needHandover === pt.id
-                        ? "bg-emerald-50 border-emerald-500 text-emerald-900"
-                        : "bg-white border-slate-200 text-slate-600"
-                    }`}
-                  >
-                    {getLocalizedHandoverName(pt.id, lang)}
-                  </button>
-                ))}
+                {CAMPUS_HANDOVER_POINTS.map((pt) => {
+                  const isSelected = needHandover === pt.id;
+                  return (
+                    <button
+                      key={pt.id}
+                      type="button"
+                      onClick={() => setNeedHandover(isSelected ? "" : pt.id)}
+                      className={`p-2 rounded-xl border text-left text-xs font-semibold transition-all cursor-pointer ${
+                        isSelected
+                          ? "bg-emerald-50 border-emerald-500 text-emerald-900"
+                          : "bg-white border-slate-200 text-slate-600"
+                      }`}
+                    >
+                      {getLocalizedHandoverName(pt.id, lang)}
+                    </button>
+                  );
+                })}
               </div>
+              <input
+                type="text"
+                value={needHandover}
+                onChange={(e) => setNeedHandover(e.target.value)}
+                placeholder={t(
+                  "Veya başka bir teslim yeri yaz (Örn: Öğrenci Köyü, Yurt Önü — boş bırakılabilir)",
+                  "Or enter another location (e.g. Student Village — optional)"
+                )}
+                className="w-full px-3.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-200 bg-slate-50/50 focus:bg-white focus:outline-none focus:border-emerald-500"
+              />
             </div>
 
             <div>
@@ -860,8 +804,8 @@ export function AddListingModal() {
                 value={needDescription}
                 onChange={(e) => setNeedDescription(e.target.value)}
                 placeholder={t(
-                  "Ürüne ne zaman ihtiyacın olduğunu, ödünç mü yoksa satın almak için mi aradığını belirt...",
-                  "Explain when you need it and whether you want to borrow or buy..."
+                  "Ürüne ne zaman ihtiyacın olduğunu ve detayları belirt...",
+                  "Explain when you need it and any helpful details..."
                 )}
                 className="w-full px-3.5 py-2.5 text-sm rounded-xl border border-slate-200 focus:outline-none focus:border-emerald-500"
               />

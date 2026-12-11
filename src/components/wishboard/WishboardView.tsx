@@ -103,7 +103,7 @@ export function WishboardView() {
                   <span className="w-2 h-2 rounded-full bg-rose-400 animate-ping" />
                   <span>
                     {urgentCount}{" "}
-                    {t("Acil Yarın Lab İhtiyacı", "Urgent Tomorrow Lab Needs")}
+                    {t("Acil İhtiyaç", "Urgent Needs")}
                   </span>
                 </span>
               )}
@@ -259,7 +259,7 @@ export function WishboardView() {
                       : "bg-rose-50 text-rose-700 border border-rose-200"
                   }`}
                 >
-                  🚨 {t("Acil Lab", "Urgent Lab")}
+                  🚨 {t("Acil", "Urgent")}
                 </button>
                 <button
                   type="button"

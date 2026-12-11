@@ -4,7 +4,8 @@ export type ProductCategory =
   | "lab_stationery"
   | "electronics"
   | "campus_life"
-  | "clothing_upcycling";
+  | "clothing_upcycling"
+  | "other";
 
 export type ProductCondition = "like_new" | "good" | "fair";
 
@@ -18,7 +19,8 @@ export type CampusHandoverPoint =
   | "Büyük Amfi Önü"
   | "Mühendislik Binası"
   | "Yemekhane Girişi"
-  | "Fabrikalar Binası";
+  | "Fabrikalar Binası"
+  | (string & {});
 
 export interface User {
   id: string;
