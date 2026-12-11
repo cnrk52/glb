@@ -107,190 +107,140 @@ export function AuthScreen() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl border border-slate-200 bg-white grid grid-cols-1 lg:grid-cols-12 my-4 max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150"
+        className="w-full max-w-4xl rounded-3xl overflow-hidden shadow-2xl border border-slate-200 bg-white grid grid-cols-1 lg:grid-cols-12 my-4 animate-in fade-in zoom-in-95 duration-150"
       >
-      {/* LEFT SIDE: VISUAL & VALUE PROPOSITION ABOUT CAMPUS SUSTAINABILITY */}
-      <div className="hidden lg:flex lg:col-span-6 bg-slate-900 text-white p-8 xl:p-10 flex-col justify-between relative overflow-hidden">
+      {/* LEFT SIDE: COMPACT VISUAL & VALUE PROPOSITION FOR MODAL */}
+      <div className="hidden lg:flex lg:col-span-6 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white p-8 flex-col justify-between gap-6 relative overflow-hidden">
         {/* Decorative background gradient circles */}
-        <div className="absolute -top-24 -left-24 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 right-0 w-[28rem] h-[28rem] bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -top-20 -left-20 w-72 h-72 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-16 -right-16 w-72 h-72 bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
 
         {/* Top Brand Header */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-emerald-500/25">
-              <Recycle className="w-6 h-6 stroke-[2.2]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xl font-bold tracking-tight text-white">
-                  {APP_NAME}
-                </span>
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                  {CAMPUS_BADGE}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">
-                {t(
-                  "Abdullah Gül Üniversitesi Kampüs İçi Paylaşım Platformu",
-                  "Abdullah Gül University Campus Sharing Platform"
-                )}
-              </p>
-            </div>
+        <div className="relative z-10 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-emerald-500 flex items-center justify-center text-slate-950 font-bold shadow-lg shadow-emerald-500/25 shrink-0">
+            <Recycle className="w-5 h-5 stroke-[2.3]" />
           </div>
-
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800/90 text-slate-200 border border-slate-700">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span className="text-lg font-extrabold tracking-tight text-white">
+                {APP_NAME}
+              </span>
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
+                {CAMPUS_BADGE}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400 truncate">
               {t(
-                "Sadece @agu.edu.tr Öğrencilerine Özel",
-                "Exclusively for @agu.edu.tr Students"
+                "Abdullah Gül Üniversitesi Kampüs İçi Paylaşım Platformu",
+                "Abdullah Gül University Campus Sharing Platform"
               )}
-            </span>
+            </p>
           </div>
         </div>
 
         {/* Center Hero Value Proposition */}
-        <div className="relative z-10 my-10 lg:my-0 max-w-2xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold mb-6">
-            <Leaf className="w-3.5 h-3.5" />
+        <div className="relative z-10 space-y-5">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-semibold">
+            <Leaf className="w-3.5 h-3.5 shrink-0" />
             <span>
               {t(
-                "Sürdürülebilir Kampüs Ekonomisi • Kargosuz Elden Teslim",
-                "Sustainable Campus Economy • Zero-Shipping Handover"
+                "Sürdürülebilir Kampüs • Kargosuz Elden Teslim",
+                "Sustainable Campus • Zero-Shipping Handover"
               )}
             </span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-[1.15] text-white mb-6">
-            {lang === "en" ? (
-              <>
-                Pass your semester gear to a{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
-                  campus peer
-                </span>
-                , not the landfill.
-              </>
-            ) : (
-              <>
-                Dönemlik eşyalarını çöpe değil,{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
-                  kampüs arkadaşına
-                </span>{" "}
-                devret.
-              </>
-            )}
-          </h1>
+          <div className="space-y-2.5">
+            <h1 className="text-2xl xl:text-[28px] font-extrabold tracking-tight leading-snug text-white">
+              {lang === "en" ? (
+                <>
+                  Pass your semester gear to a{" "}
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
+                    campus peer
+                  </span>
+                  , not the landfill.
+                </>
+              ) : (
+                <>
+                  Dönemlik eşyalarını çöpe değil,{" "}
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">
+                    kampüs arkadaşına
+                  </span>{" "}
+                  devret.
+                </>
+              )}
+            </h1>
 
-          <p className="text-slate-300 text-base sm:text-lg leading-relaxed mb-8">
-            {lang === "en" ? (
-              <>
-                <strong>{APP_NAME}</strong> is a closed-circuit student
-                marketplace at Sümer Campus where you can safely buy, sell,
-                donate, or borrow academic essentials — from lab coats and
-                scientific calculators to Calculus textbooks and Arduino kits.
-              </>
-            ) : (
-              <>
-                <strong>{APP_NAME}</strong>; laboratuvar önlüğünden bilimsel
-                hesap makinesine, Calculus kitaplarından Arduino proje setlerine
-                kadar tüm akademik ihtiyaçlarını Sümer Kampüsü içinde güvenle
-                alıp satabileceğin, ücretsiz paylaşabileceğin veya ödünç
-                bulabileceğin kapalı devre öğrenci pazaryeridir.
-              </>
-            )}
-          </p>
+            <p className="text-slate-300 text-xs sm:text-[13px] leading-relaxed">
+              {lang === "en" ? (
+                <>
+                  Safely buy, sell, donate, or borrow textbooks, lab coats,
+                  calculators, and project kits right inside Sümer Campus.
+                </>
+              ) : (
+                <>
+                  Ders kitaplarını, lab önlüklerini, hesap makinelerini ve proje
+                  setlerini Sümer Kampüsü içinde güvenle sat, ücretsiz paylaş
+                  veya ödünç al.
+                </>
+              )}
+            </p>
+          </div>
 
-          {/* SDG Alignment Cards */}
-          <div className="grid sm:grid-cols-2 gap-4 mb-8">
+          {/* Stacked Full-Width SDG Cards (Clean, No Cramped Wrapping) */}
+          <div className="space-y-2.5">
             {sdgGoals.map((sdg) => (
               <div
                 key={sdg.code}
-                className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/80 backdrop-blur-sm hover:border-emerald-500/40 transition-colors"
+                className="p-3.5 rounded-2xl bg-slate-800/65 border border-slate-700/80 backdrop-blur-sm flex items-start gap-3"
               >
-                <div className="flex items-center gap-2.5 mb-2">
-                  <span
-                    className={`text-xs font-bold px-2.5 py-0.5 rounded-md ${sdg.color}`}
-                  >
-                    {sdg.code}
-                  </span>
-                  <h3 className="font-semibold text-sm text-white">
-                    {sdg.title}
-                  </h3>
+                <span
+                  className={`text-[11px] font-extrabold px-2.5 py-1 rounded-lg whitespace-nowrap shrink-0 mt-0.5 ${sdg.color}`}
+                >
+                  {sdg.code}
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-xs text-white">{sdg.title}</h3>
+                  <p className="text-[11px] text-slate-300 leading-relaxed mt-0.5">
+                    {sdg.description}
+                  </p>
                 </div>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  {sdg.description}
-                </p>
               </div>
             ))}
           </div>
 
-          {/* Feature Highlights */}
-          <div className="grid grid-cols-3 gap-4 pt-6 border-t border-slate-800">
-            <div className="flex items-start gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                <BookOpen className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-sm font-bold text-white">
-                  {t("Vitrin & Bağış", "Marketplace & Free")}
-                </div>
-                <div className="text-xs text-slate-400">
-                  {t("Sat veya Ücretsiz Paylaş", "Sell, Donate, or Lend")}
-                </div>
+          {/* Compact 3-Feature Pills */}
+          <div className="grid grid-cols-3 gap-2 pt-2">
+            <div className="p-2.5 rounded-xl bg-slate-800/50 border border-slate-700/60 text-center space-y-1">
+              <BookOpen className="w-4 h-4 text-emerald-400 mx-auto" />
+              <div className="text-[11px] font-bold text-white leading-tight">
+                {t("Vitrin & Bağış", "Marketplace")}
               </div>
             </div>
-            <div className="flex items-start gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                <FlaskConical className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-sm font-bold text-white">
-                  {t("İhtiyaç Panosu", "Wishboard")}
-                </div>
-                <div className="text-xs text-slate-400">
-                  {t("Acil Lab & Ders Malzemesi Bul", "Find Urgent Lab & Study Gear")}
-                </div>
+            <div className="p-2.5 rounded-xl bg-slate-800/50 border border-slate-700/60 text-center space-y-1">
+              <FlaskConical className="w-4 h-4 text-emerald-400 mx-auto" />
+              <div className="text-[11px] font-bold text-white leading-tight">
+                {t("İhtiyaç Panosu", "Wishboard")}
               </div>
             </div>
-            <div className="flex items-start gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-                <MapPin className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-sm font-bold text-white">
-                  {t("Sümer Kampüsü", "Sümer Campus")}
-                </div>
-                <div className="text-xs text-slate-400">
-                  {t("Kütüphane & Çelik Kafe Teslim", "Library & Çelik Cafe Pickup")}
-                </div>
+            <div className="p-2.5 rounded-xl bg-slate-800/50 border border-slate-700/60 text-center space-y-1">
+              <MapPin className="w-4 h-4 text-emerald-400 mx-auto" />
+              <div className="text-[11px] font-bold text-white leading-tight">
+                {t("Elden Teslim", "Campus Pickup")}
               </div>
             </div>
           </div>
         </div>
 
-        {/* Bottom Footer Stats */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400 pt-6 border-t border-slate-800/80">
-          <span>
-            © 2026 {APP_NAME} •{" "}
-            {t(
-              "Abdullah Gül Üniversitesi Öğrenci Girişimi",
-              "Abdullah Gül University Student Initiative"
-            )}
+        {/* Bottom Clean Footer */}
+        <div className="relative z-10 flex items-center justify-between gap-2 text-[11px] text-slate-400 pt-4 border-t border-slate-800">
+          <span className="inline-flex items-center gap-1.5 text-slate-300 font-medium">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            {t("Sadece @agu.edu.tr", "@agu.edu.tr Only")}
           </span>
-          <div className="flex items-center gap-4">
-            <span className="text-emerald-400 font-medium">
-              ⚡ {t("Sıfır Kargo Maliyeti", "Zero Shipping Cost")}
-            </span>
-            <span>•</span>
-            <span>
-              🌱{" "}
-              {t(
-                "%100 Kampüs İçi Döngüsel Ekonomi",
-                "100% Circular Campus Economy"
-              )}
-            </span>
-          </div>
+          <span className="text-emerald-400 font-medium">
+            ⚡ {t("Sıfır Kargo", "Zero Shipping")}
+          </span>
         </div>
       </div>
 
