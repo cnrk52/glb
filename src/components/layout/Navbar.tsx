@@ -210,11 +210,8 @@ export function Navbar() {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={t(
-                    "Ürün, ders kitabı, lab önlüğü ara...",
-                    "Search items, textbooks, lab coats..."
-                  )}
-                  className="w-full pl-10 pr-8 py-2 text-xs sm:text-sm rounded-xl bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200/80 focus:border-emerald-500 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                  aria-label={t("Ara", "Search")}
+                  className="w-full pl-10 pr-8 py-2 text-xs sm:text-sm rounded-xl bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200/80 focus:border-emerald-500 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -621,11 +618,8 @@ export function Navbar() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t(
-                  "Ürün, ders kitabı, lab önlüğü ara...",
-                  "Search items, textbooks, lab coats..."
-                )}
-                className="w-full pl-10 pr-8 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200/80 focus:border-emerald-500 text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
+                aria-label={t("Ara", "Search")}
+                className="w-full pl-10 pr-8 py-2.5 text-xs sm:text-sm rounded-xl bg-slate-100/90 hover:bg-slate-100 focus:bg-white border border-slate-200/80 focus:border-emerald-500 text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 transition-all"
               />
               {searchQuery && (
                 <button
