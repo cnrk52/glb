@@ -627,19 +627,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       typeof err === "object" && err !== null && "code" in err
         ? String((err as { code: string }).code)
         : "";
+    const msg =
+      typeof err === "object" && err !== null && "message" in err
+        ? String((err as { message: string }).message)
+        : "";
+
+    if (
+      code === "auth/wrong-password" ||
+      code === "auth/invalid-credential" ||
+      code === "auth/invalid-login-credentials" ||
+      code === "auth/user-not-found" ||
+      msg.includes("INVALID_LOGIN_CREDENTIALS") ||
+      msg.includes("WRONG_PASSWORD") ||
+      msg.includes("USER_NOT_FOUND")
+    ) {
+      return t(
+        'E-posta adresi veya şifre hatalı. Yeniysen "Kayıt Ol" sekmesini kullanabilir, şifreni unuttuysan "Şifremi Unuttum?" bağlantısına tıklayabilirsin.',
+        'Incorrect email or password. If you are new, use "Register", or click "Forgot Password?".'
+      );
+    }
 
     switch (code) {
       case "auth/email-already-in-use":
         return t(
           'Bu @agu.edu.tr e-postası zaten kayıtlı. Lütfen "Giriş Yap" sekmesini kullan veya "Şifremi Unuttum?" ile şifreni sıfırla.',
           'This @agu.edu.tr email is already registered. Please use "Log In" or click "Forgot Password?".'
-        );
-      case "auth/wrong-password":
-      case "auth/invalid-credential":
-      case "auth/user-not-found":
-        return t(
-          'E-posta adresi veya şifre hatalı. Yeniysen "Kayıt Ol" sekmesini kullanabilir ya da "Şifremi Unuttum?" diyebilirsin.',
-          'Incorrect email or password. If you are new, use "Register", or click "Forgot Password?".'
         );
       case "auth/weak-password":
         return t(
