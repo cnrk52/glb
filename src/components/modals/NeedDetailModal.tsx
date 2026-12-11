@@ -36,6 +36,7 @@ export function NeedDetailModal() {
     setSelectedNeedPost,
     products,
     currentUser,
+    requireAuth,
     sendHaveItemMessage,
     addNeedComment,
   } = useApp();
@@ -64,6 +65,7 @@ export function NeedDetailModal() {
 
   const handleCommentSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireAuth("login")) return;
     if (!commentText.trim()) return;
     addNeedComment(selectedNeedPost.id, commentText, {
       isFreeOffer: commentMode === "free",
@@ -79,6 +81,7 @@ export function NeedDetailModal() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireAuth("login")) return;
     if (!message.trim() || !canMessage) return;
 
     sendHaveItemMessage({

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   ArrowRight,
   BookOpen,
@@ -15,6 +15,7 @@ import {
   Recycle,
   ShieldCheck,
   AlertCircle,
+  X,
 } from "lucide-react";
 import {
   ALLOWED_EMAIL_DOMAIN,
@@ -26,12 +27,31 @@ import { getLocalizedSdgGoals } from "@/lib/i18n";
 import { useApp } from "@/context/AppContext";
 
 export function AuthScreen() {
-  const { lang, setLang, t, loginWithAguEmail, registerWithAguEmail } = useApp();
+  const {
+    lang,
+    setLang,
+    t,
+    currentUser,
+    isAuthModalOpen,
+    authModalInitialMode,
+    closeAuthModal,
+    loginWithAguEmail,
+    registerWithAguEmail,
+  } = useApp();
 
   const [mode, setMode] = useState<"login" | "register">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (isAuthModalOpen) {
+      setMode(authModalInitialMode);
+      setError(null);
+    }
+  }, [isAuthModalOpen, authModalInitialMode]);
+
+  if (!isAuthModalOpen || currentUser) return null;
 
   const trimmedEmail = email.trim();
   const isValidAguEmail = AGU_EMAIL_REGEX.test(trimmedEmail);
@@ -81,9 +101,16 @@ export function AuthScreen() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col lg:grid lg:grid-cols-12">
+    <div
+      className="fixed inset-0 z-[55] bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+      onClick={closeAuthModal}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-5xl rounded-3xl overflow-hidden shadow-2xl border border-slate-200 bg-white grid grid-cols-1 lg:grid-cols-12 my-4 max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in-95 duration-150"
+      >
       {/* LEFT SIDE: VISUAL & VALUE PROPOSITION ABOUT CAMPUS SUSTAINABILITY */}
-      <div className="lg:col-span-7 bg-slate-900 text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden">
+      <div className="hidden lg:flex lg:col-span-6 bg-slate-900 text-white p-8 xl:p-10 flex-col justify-between relative overflow-hidden">
         {/* Decorative background gradient circles */}
         <div className="absolute -top-24 -left-24 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute bottom-0 right-0 w-[28rem] h-[28rem] bg-teal-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -268,9 +295,9 @@ export function AuthScreen() {
       </div>
 
       {/* RIGHT SIDE: AUTH FORM WITH TAB SWITCHER */}
-      <div className="lg:col-span-5 flex flex-col justify-between p-6 sm:p-10 lg:p-12 bg-white">
-        {/* Top-Right Language Switcher */}
-        <div className="flex justify-end mb-4">
+      <div className="lg:col-span-6 flex flex-col justify-between p-6 sm:p-8 lg:p-10 bg-white">
+        {/* Top-Right Language Switcher & Modal Close Button */}
+        <div className="flex items-center justify-between mb-4">
           <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-slate-100 border border-slate-200">
             <Globe className="w-3.5 h-3.5 text-slate-500 ml-1.5 mr-0.5" />
             <button
@@ -302,6 +329,15 @@ export function AuthScreen() {
               EN
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={closeAuthModal}
+            className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 transition-colors cursor-pointer"
+            title={t("Kapat ve Misafir Olarak Gez", "Close and Browse as Guest")}
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
         <div className="w-full max-w-md mx-auto my-auto space-y-6">
@@ -479,7 +515,8 @@ export function AuthScreen() {
           </form>
         </div>
 
-        <div className="h-4" />
+        <div className="h-2" />
+      </div>
       </div>
     </div>
   );

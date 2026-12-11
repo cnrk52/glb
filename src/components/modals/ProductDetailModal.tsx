@@ -34,6 +34,7 @@ export function ProductDetailModal() {
     selectedProduct,
     setSelectedProduct,
     currentUser,
+    requireAuth,
     toggleFavoriteProduct,
     createOffer,
     createReservation,
@@ -78,12 +79,14 @@ export function ProductDetailModal() {
   const canAct = !isSeller && !isUnavailable;
 
   const handleOpenOffer = () => {
+    if (!requireAuth("login")) return;
     if (selectedProduct.isFree || selectedProduct.price === 0) return;
     setOfferAmount(String(Math.round(selectedProduct.price * 0.85)));
     setActiveActionPanel(activeActionPanel === "offer" ? "none" : "offer");
   };
 
   const handleOpenReserve = () => {
+    if (!requireAuth("login")) return;
     setResHandover(selectedProduct.handoverPoint);
     const locName = getLocalizedHandoverName(
       selectedProduct.handoverPoint,
@@ -118,6 +121,7 @@ export function ProductDetailModal() {
 
   const handleAskQuestion = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!requireAuth("login")) return;
     if (!questionText.trim()) return;
     askProductQuestion(selectedProduct.id, questionText);
     setQuestionText("");

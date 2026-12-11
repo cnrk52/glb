@@ -16,24 +16,14 @@ import { ToastContainer } from "@/components/layout/ToastContainer";
 import { Footer } from "@/components/layout/Footer";
 
 export default function HomePage() {
-  const { currentUser, activeMainTab } = useApp();
-
-  // If not authenticated yet, show Phase 1 Split-Screen @agu.edu.tr Authentication Flow
-  if (!currentUser) {
-    return (
-      <>
-        <AuthScreen />
-        <ToastContainer />
-      </>
-    );
-  }
+  const { activeMainTab } = useApp();
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
-      {/* Phase 2: Sticky Global Web Navbar */}
+      {/* Sticky Global Web Navbar (supports both Guests and Logged-in Students) */}
       <Navbar />
 
-      {/* Main Content Container */}
+      {/* Main Content Container (Open to Guest Browsing) */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         {activeMainTab === "vitrin" ? <VitrinView /> : <WishboardView />}
       </main>
@@ -42,6 +32,7 @@ export default function HomePage() {
       <Footer />
 
       {/* Modals & Drawers */}
+      <AuthScreen />
       <OnboardingModal />
       <AddListingModal />
       <ProductDetailModal />

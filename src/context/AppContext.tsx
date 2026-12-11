@@ -66,6 +66,11 @@ interface AppContextType {
   // Auth & User State
   currentUser: User | null;
   isOnboardingOpen: boolean;
+  isAuthModalOpen: boolean;
+  authModalInitialMode: "login" | "register";
+  openAuthModal: (mode?: "login" | "register") => void;
+  closeAuthModal: () => void;
+  requireAuth: (mode?: "login" | "register") => boolean;
   loginWithAguEmail: (email: string, password: string) => { ok: boolean; error?: string };
   registerWithAguEmail: (email: string, password: string) => { ok: boolean; error?: string };
   completeOnboarding: (fullName: string, department: string, avatarUrl?: string) => void;
@@ -251,6 +256,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [isOnboardingOpen, setIsOnboardingOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalInitialMode, setAuthModalInitialMode] = useState<"login" | "register">("login");
 
   const [activeMainTab, setActiveMainTab] = useState<MainTab>("vitrin");
   const [searchQuery, setSearchQuery] = useState("");
@@ -613,10 +620,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const existing = findStoredUser(trimmedEmail);
     if (existing) {
       setCurrentUser(existing);
+      setIsAuthModalOpen(false);
       setIsOnboardingOpen(Boolean(existing.needsOnboarding) || !existing.fullName);
       showToast(
-        `Hoş geldin, ${existing.fullName || "AGÜ Öğrencisi"}!`,
-        "AGU Sümer Kampüsü hesabınla giriş yapıldı."
+        t(
+          `Hoş geldin, ${existing.fullName || "AGÜ Öğrencisi"}!`,
+          `Welcome back, ${existing.fullName || "AGU Student"}!`
+        ),
+        t(
+          "AGU Sümer Kampüsü hesabınla giriş yapıldı.",
+          "Signed in with your AGU Sümer Campus account."
+        )
       );
       return { ok: true };
     }
@@ -624,11 +638,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     // Unknown email: create an account that must complete onboarding
     const newUser = buildNewUser(trimmedEmail);
     setCurrentUser(newUser);
+    setIsAuthModalOpen(false);
     setIsOnboardingOpen(true);
     upsertUser(newUser);
     showToast(
-      "Kampüs hesabın oluşturuldu 🎓",
-      "Şimdi profilini tamamla.",
+      t("Kampüs hesabın oluşturuldu 🎓", "Campus account created 🎓"),
+      t("Şimdi profilini tamamla.", "Now complete your profile."),
       "info"
     );
     return { ok: true };
@@ -639,36 +654,52 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!AGU_EMAIL_REGEX.test(trimmedEmail)) {
       return {
         ok: false,
-        error: "Kayıt olmak için @agu.edu.tr uzantılı kurumsal öğrenci e-postanızı girmelisiniz.",
+        error: t(
+          "Kayıt olmak için @agu.edu.tr uzantılı kurumsal öğrenci e-postanızı girmelisiniz.",
+          "You must use your @agu.edu.tr student email to register."
+        ),
       };
     }
     if (password.length < 6) {
       return {
         ok: false,
-        error: "Güvenliğiniz için şifreniz en az 6 karakter olmalıdır.",
+        error: t(
+          "Güvenliğiniz için şifreniz en az 6 karakter olmalıdır.",
+          "Your password must be at least 6 characters."
+        ),
       };
     }
     if (db && !usersLoadedRef.current) {
       return {
         ok: false,
-        error: "Kampüs veritabanına bağlanılıyor, birkaç saniye sonra tekrar dene.",
+        error: t(
+          "Kampüs veritabanına bağlanılıyor, birkaç saniye sonra tekrar dene.",
+          "Connecting to campus database, please try again in a second."
+        ),
       };
     }
     const existing = findStoredUser(trimmedEmail);
     if (existing && !existing.needsOnboarding) {
       return {
         ok: false,
-        error: "Bu e-posta ile zaten bir hesap var. Lütfen \"Giriş Yap\" sekmesini kullan.",
+        error: t(
+          'Bu e-posta ile zaten bir hesap var. Lütfen "Giriş Yap" sekmesini kullan.',
+          'An account with this email already exists. Please use the "Log In" tab.'
+        ),
       };
     }
 
     const newUser = existing || buildNewUser(trimmedEmail);
     setCurrentUser(newUser);
+    setIsAuthModalOpen(false);
     setIsOnboardingOpen(true);
     upsertUser(newUser);
     showToast(
-      "Kayıt Başarılı! 🎓",
-      "Şimdi kampüs profilini tamamlayarak hemen ilan paylaşmaya başlayabilirsin.",
+      t("Kayıt Başarılı! 🎓", "Registration Successful! 🎓"),
+      t(
+        "Şimdi kampüs profilini tamamlayarak hemen ilan paylaşmaya başlayabilirsin.",
+        "Complete your campus profile now to start sharing items."
+      ),
       "info"
     );
     return { ok: true };
@@ -762,11 +793,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     showToast("Profil Güncellendi ✅", "Bilgilerin veritabanına kaydedildi.");
   };
 
+  const openAuthModal = (mode: "login" | "register" = "login") => {
+    setAuthModalInitialMode(mode);
+    setIsAuthModalOpen(true);
+  };
+
+  const closeAuthModal = () => {
+    setIsAuthModalOpen(false);
+  };
+
+  const requireAuth = (mode: "login" | "register" = "login"): boolean => {
+    if (currentUser) return true;
+    openAuthModal(mode);
+    showToast(
+      t("Giriş Yapman Gerekiyor 🔐", "Sign In Required 🔐"),
+      t(
+        "Bu işlem için @agu.edu.tr hesabınla giriş yap veya kayıt ol.",
+        "Please sign in or register with your @agu.edu.tr email to continue."
+      ),
+      "info"
+    );
+    return false;
+  };
+
   const openImpact = () => setIsImpactOpen(true);
   const closeImpact = () => setIsImpactOpen(false);
 
   // MODAL & DRAWER CONTROLS
   const openAddListingModal = (mode: "product" | "need" = "product") => {
+    if (!requireAuth("login")) return;
     setAddListingInitialMode(mode);
     setIsAddListingModalOpen(true);
   };
@@ -776,6 +831,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const openDashboard = (tab: DashboardTab = "my_products") => {
+    if (!requireAuth("login")) return;
     setActiveDashboardTab(tab);
     setIsDashboardOpen(true);
   };
@@ -844,7 +900,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleFavoriteProduct = (productId: string) => {
-    const userId = currentUser?.id || "guest";
+    if (!requireAuth("login")) return;
+    const userId = currentUser!.id;
     setProducts((prev) =>
       prev.map((p) => {
         if (p.id !== productId) return p;
@@ -1478,6 +1535,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         isFirestoreConnected,
         currentUser,
         isOnboardingOpen,
+        isAuthModalOpen,
+        authModalInitialMode,
+        openAuthModal,
+        closeAuthModal,
+        requireAuth,
         loginWithAguEmail,
         registerWithAguEmail,
         completeOnboarding,

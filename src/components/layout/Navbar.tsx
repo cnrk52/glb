@@ -30,6 +30,7 @@ export function Navbar() {
     t,
     isFirestoreConnected,
     currentUser,
+    openAuthModal,
     activeMainTab,
     setActiveMainTab,
     searchQuery,
@@ -67,24 +68,30 @@ export function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  if (!currentUser) return null;
-
-  const myNotifications = notifications.filter(
-    (n) => n.userId === currentUser.id
-  );
+  const myNotifications = currentUser
+    ? notifications.filter((n) => n.userId === currentUser.id)
+    : [];
   const unreadCount = myNotifications.filter((n) => !n.isRead).length;
-  const myMessagesCount = directMessages.filter(
-    (m) => m.receiverId === currentUser.id || m.senderId === currentUser.id
-  ).length;
-  const pendingIncomingOffersCount = offers.filter(
-    (o) => o.sellerId === currentUser.id && o.status === "pending"
-  ).length;
-  const pendingIncomingResCount = reservations.filter(
-    (r) => r.sellerId === currentUser.id && r.status === "pending"
-  ).length;
-  const unreadMessagesCount = directMessages.filter(
-    (m) => m.receiverId === currentUser.id && !m.isRead
-  ).length;
+  const myMessagesCount = currentUser
+    ? directMessages.filter(
+        (m) => m.receiverId === currentUser.id || m.senderId === currentUser.id
+      ).length
+    : 0;
+  const pendingIncomingOffersCount = currentUser
+    ? offers.filter(
+        (o) => o.sellerId === currentUser.id && o.status === "pending"
+      ).length
+    : 0;
+  const pendingIncomingResCount = currentUser
+    ? reservations.filter(
+        (r) => r.sellerId === currentUser.id && r.status === "pending"
+      ).length
+    : 0;
+  const unreadMessagesCount = currentUser
+    ? directMessages.filter(
+        (m) => m.receiverId === currentUser.id && !m.isRead
+      ).length
+    : 0;
 
   return (
     <>
@@ -196,7 +203,7 @@ export function Navbar() {
             </nav>
 
             {/* 3. CENTER: Global Search Bar */}
-            <div className="flex-1 min-w-0 max-w-xs xl:max-w-sm hidden sm:block">
+            <div className="flex-1 min-w-0 max-w-xs xl:max-w-sm hidden lg:block">
               <div className="relative">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
@@ -262,6 +269,26 @@ export function Navbar() {
                 </span>
               </button>
 
+              {/* Guest Login / Register Buttons vs Logged-in Notifications & Profile */}
+              {!currentUser ? (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("login")}
+                    className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 border border-slate-200 text-xs font-bold whitespace-nowrap transition-colors cursor-pointer"
+                  >
+                    {t("Giriş Yap", "Log In")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAuthModal("register")}
+                    className="hidden sm:inline-flex px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap transition-colors cursor-pointer"
+                  >
+                    {t("Kayıt Ol", "Register")}
+                  </button>
+                </div>
+              ) : (
+                <>
               {/* Notifications / Offers Bell Icon */}
               <div className="relative" ref={notifRef}>
                 <button
@@ -554,12 +581,14 @@ export function Navbar() {
                   </div>
                 )}
               </div>
+                </>
+              )}
             </div>
           </div>
 
-          {/* Mobile View Switcher & Mobile Search Bar */}
-          <div className="pb-3 space-y-2.5 md:hidden">
-            <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+          {/* Mobile View Switcher & Search Bar */}
+          <div className="pb-3 space-y-2.5 lg:hidden">
+            <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200 md:hidden">
               <button
                 type="button"
                 onClick={() => setActiveMainTab("vitrin")}
@@ -586,7 +615,7 @@ export function Navbar() {
               </button>
             </div>
 
-            <div className="relative sm:hidden">
+            <div className="relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
