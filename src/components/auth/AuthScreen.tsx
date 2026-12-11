@@ -2,13 +2,16 @@
 
 import React, { useEffect, useState } from "react";
 import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   CheckCircle2,
   FlaskConical,
   Globe,
   GraduationCap,
+  KeyRound,
   Leaf,
+  Loader2,
   Lock,
   Mail,
   MapPin,
@@ -37,17 +40,21 @@ export function AuthScreen() {
     closeAuthModal,
     loginWithAguEmail,
     registerWithAguEmail,
+    sendPasswordReset,
   } = useApp();
 
-  const [mode, setMode] = useState<"login" | "register">("login");
+  const [mode, setMode] = useState<"login" | "register" | "reset">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [resetSentEmail, setResetSentEmail] = useState<string | null>(null);
 
   useEffect(() => {
     if (isAuthModalOpen) {
       setMode(authModalInitialMode);
       setError(null);
+      setResetSentEmail(null);
     }
   }, [isAuthModalOpen, authModalInitialMode]);
 
@@ -67,9 +74,10 @@ export function AuthScreen() {
     setError(null);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setResetSentEmail(null);
 
     if (!AGU_EMAIL_REGEX.test(trimmedEmail)) {
       setError(
@@ -78,6 +86,21 @@ export function AuthScreen() {
           `Please enter a valid ${ALLOWED_EMAIL_DOMAIN} email address (e.g. name.surname@agu.edu.tr).`
         )
       );
+      return;
+    }
+
+    if (mode === "reset") {
+      setIsSubmitting(true);
+      try {
+        const res = await sendPasswordReset(trimmedEmail);
+        if (!res.ok && res.error) {
+          setError(res.error);
+        } else {
+          setResetSentEmail(trimmedEmail.toLowerCase());
+        }
+      } finally {
+        setIsSubmitting(false);
+      }
       return;
     }
 
@@ -91,12 +114,15 @@ export function AuthScreen() {
       return;
     }
 
-    if (mode === "login") {
-      const res = loginWithAguEmail(trimmedEmail, password);
+    setIsSubmitting(true);
+    try {
+      const res =
+        mode === "login"
+          ? await loginWithAguEmail(trimmedEmail, password)
+          : await registerWithAguEmail(trimmedEmail, password);
       if (!res.ok && res.error) setError(res.error);
-    } else {
-      const res = registerWithAguEmail(trimmedEmail, password);
-      if (!res.ok && res.error) setError(res.error);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -302,7 +328,9 @@ export function AuthScreen() {
             <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
               {mode === "login"
                 ? t(`${APP_NAME}'e Giriş Yap`, `Sign in to ${APP_NAME}`)
-                : t("Yeni Kampüs Hesabı Oluştur", "Create Campus Account")}
+                : mode === "register"
+                ? t("Yeni Kampüs Hesabı Oluştur", "Create Campus Account")
+                : t("Şifreni Sıfırla", "Reset Your Password")}
             </h2>
             <p className="text-sm text-slate-500 mt-1.5">
               {mode === "login"
@@ -310,44 +338,66 @@ export function AuthScreen() {
                     "Kurumsal @agu.edu.tr öğrenci e-postanla vitrine ve ihtiyaç panosuna eriş.",
                     "Access the campus marketplace and wishboard with your @agu.edu.tr email."
                   )
-                : t(
+                : mode === "register"
+                ? t(
                     "E-posta onay linki beklemeden @agu.edu.tr adresinle saniyeler içinde kayıt ol.",
                     "Sign up in seconds using your @agu.edu.tr email — no waiting for email links."
+                  )
+                : t(
+                    "Kayıtlı @agu.edu.tr e-posta adresini yaz; sana şifre sıfırlama bağlantısı gönderelim.",
+                    "Enter your registered @agu.edu.tr email and we'll send you a password reset link."
                   )}
             </p>
           </div>
 
-          {/* Tab Switcher: Giriş Yap / Kayıt Ol */}
-          <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+          {/* Tab Switcher (Login / Register) or Back to Login when in Reset mode */}
+          {mode === "reset" ? (
             <button
               type="button"
               onClick={() => {
                 setMode("login");
                 setError(null);
+                setResetSentEmail(null);
               }}
-              className={`py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-                mode === "login"
-                  ? "bg-white text-slate-900 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-emerald-700 transition-colors cursor-pointer"
             >
-              {t("Giriş Yap", "Log In")}
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{t("Giriş ekranına dön", "Back to Log In")}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                setMode("register");
-                setError(null);
-              }}
-              className={`py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-                mode === "register"
-                  ? "bg-white text-emerald-700 shadow-sm"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              {t("Kayıt Ol", "Register")}
-            </button>
-          </div>
+          ) : (
+            <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl border border-slate-200">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("login");
+                  setError(null);
+                  setResetSentEmail(null);
+                }}
+                className={`py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+                  mode === "login"
+                    ? "bg-white text-slate-900 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {t("Giriş Yap", "Log In")}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode("register");
+                  setError(null);
+                  setResetSentEmail(null);
+                }}
+                className={`py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer ${
+                  mode === "register"
+                    ? "bg-white text-emerald-700 shadow-sm"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {t("Kayıt Ol", "Register")}
+              </button>
+            </div>
+          )}
 
           {/* Auth Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -416,30 +466,59 @@ export function AuthScreen() {
               </p>
             </div>
 
-            <div>
-              <label
-                htmlFor="agu-password"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5"
-              >
-                {t("Şifre (En az 6 karakter)", "Password (Min 6 characters)")}
-              </label>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  id="agu-password"
-                  type="password"
-                  required
-                  minLength={6}
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (error) setError(null);
-                  }}
-                  placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all"
-                />
+            {mode !== "reset" && (
+              <div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <label
+                    htmlFor="agu-password"
+                    className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+                  >
+                    {t("Şifre (En az 6 karakter)", "Password (Min 6 characters)")}
+                  </label>
+                  {mode === "login" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode("reset");
+                        setError(null);
+                        setResetSentEmail(null);
+                      }}
+                      className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
+                    >
+                      {t("Şifremi Unuttum?", "Forgot Password?")}
+                    </button>
+                  )}
+                </div>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="agu-password"
+                    type="password"
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (error) setError(null);
+                    }}
+                    placeholder="••••••••"
+                    className="w-full pl-10 pr-4 py-3 text-sm rounded-xl border border-slate-200 bg-slate-50/50 text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500/25 focus:border-emerald-500 transition-all"
+                  />
+                </div>
               </div>
-            </div>
+            )}
+
+            {resetSentEmail && (
+              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5 text-emerald-800 text-xs leading-relaxed">
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-600" />
+                <span>
+                  {t(
+                    `Şifre sıfırlama bağlantısı ${resetSentEmail} adresine gönderildi. Gelen kutunu ve Spam/Gereksiz klasörünü kontrol et.`,
+                    `A password reset link has been sent to ${resetSentEmail}. Please check your inbox and spam folder.`
+                  )}
+                </span>
+              </div>
+            )}
 
             {error && (
               <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex items-start gap-2.5 text-rose-700 text-xs leading-relaxed">
@@ -450,17 +529,37 @@ export function AuthScreen() {
 
             <button
               type="submit"
-              className="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
+              disabled={isSubmitting}
+              className="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:opacity-60 text-white font-semibold text-sm shadow-md shadow-emerald-600/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:cursor-not-allowed"
             >
-              <span>
-                {mode === "login"
-                  ? t("Kampüse Giriş Yap", "Enter Campus Marketplace")
-                  : t(
-                      "Kayıt Ol ve Profilini Oluştur",
-                      "Register & Set Up Profile"
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <span>{t("İşleniyor...", "Please wait...")}</span>
+                </>
+              ) : mode === "reset" ? (
+                <>
+                  <KeyRound className="w-4 h-4" />
+                  <span>
+                    {t(
+                      "Şifre Sıfırlama Bağlantısı Gönder",
+                      "Send Password Reset Link"
                     )}
-              </span>
-              <ArrowRight className="w-4 h-4" />
+                  </span>
+                </>
+              ) : (
+                <>
+                  <span>
+                    {mode === "login"
+                      ? t("Kampüse Giriş Yap", "Enter Campus Marketplace")
+                      : t(
+                          "Kayıt Ol ve Profilini Oluştur",
+                          "Register & Set Up Profile"
+                        )}
+                  </span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
+              )}
             </button>
           </form>
         </div>

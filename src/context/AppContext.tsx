@@ -2,13 +2,20 @@
 
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import {
+  createUserWithEmailAndPassword,
+  onAuthStateChanged,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signOut,
+} from "firebase/auth";
+import {
   collection,
   deleteDoc,
   doc,
   onSnapshot,
   setDoc,
 } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import { auth, db } from "@/lib/firebase";
 import {
   AppNotification,
   BudgetPreferenceType,
@@ -71,8 +78,17 @@ interface AppContextType {
   openAuthModal: (mode?: "login" | "register") => void;
   closeAuthModal: () => void;
   requireAuth: (mode?: "login" | "register") => boolean;
-  loginWithAguEmail: (email: string, password: string) => { ok: boolean; error?: string };
-  registerWithAguEmail: (email: string, password: string) => { ok: boolean; error?: string };
+  loginWithAguEmail: (
+    email: string,
+    password: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  registerWithAguEmail: (
+    email: string,
+    password: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  sendPasswordReset: (
+    email: string
+  ) => Promise<{ ok: boolean; error?: string }>;
   completeOnboarding: (fullName: string, department: string, avatarUrl?: string) => void;
   loginAsDemoUser: (userId?: string) => void;
   logout: () => void;
@@ -455,6 +471,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     );
 
+    // Keep session in sync with real Firebase Auth state
+    const unsubAuth = auth
+      ? onAuthStateChanged(auth, (fbUser) => {
+          if (!fbUser) {
+            setCurrentUser(null);
+            setIsOnboardingOpen(false);
+          }
+        })
+      : () => {};
+
     // Never block login forever if Firestore is unreachable
     const usersLoadTimeout = setTimeout(() => {
       usersLoadedRef.current = true;
@@ -462,6 +488,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
     return () => {
       clearTimeout(usersLoadTimeout);
+      unsubAuth();
       unsubUsers();
       unsubProducts();
       unsubNeeds();
@@ -594,29 +621,86 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (buyerId && buyerId !== product.sellerId) incrementSwaps(buyerId);
   };
 
-  // AUTHENTICATION HANDLERS
-  const loginWithAguEmail = (email: string, password: string) => {
+  // AUTHENTICATION HANDLERS (Firebase Email/Password Auth + Password Reset)
+  const mapFirebaseAuthError = (err: unknown): string => {
+    const code =
+      typeof err === "object" && err !== null && "code" in err
+        ? String((err as { code: string }).code)
+        : "";
+
+    switch (code) {
+      case "auth/email-already-in-use":
+        return t(
+          'Bu @agu.edu.tr e-postası zaten kayıtlı. Lütfen "Giriş Yap" sekmesini kullan veya "Şifremi Unuttum?" ile şifreni sıfırla.',
+          'This @agu.edu.tr email is already registered. Please use "Log In" or click "Forgot Password?".'
+        );
+      case "auth/wrong-password":
+      case "auth/invalid-credential":
+      case "auth/user-not-found":
+        return t(
+          'E-posta adresi veya şifre hatalı. Yeniysen "Kayıt Ol" sekmesini kullanabilir ya da "Şifremi Unuttum?" diyebilirsin.',
+          'Incorrect email or password. If you are new, use "Register", or click "Forgot Password?".'
+        );
+      case "auth/weak-password":
+        return t(
+          "Şifreniz en az 6 karakter olmalıdır.",
+          "Your password must be at least 6 characters long."
+        );
+      case "auth/invalid-email":
+        return t(
+          "Geçerli bir @agu.edu.tr e-posta adresi girin.",
+          "Please enter a valid @agu.edu.tr email address."
+        );
+      case "auth/too-many-requests":
+        return t(
+          "Çok fazla hatalı deneme yapıldı. Lütfen biraz bekleyin veya şifrenizi sıfırlayın.",
+          "Too many failed attempts. Please wait a moment or reset your password."
+        );
+      case "auth/operation-not-allowed":
+        return t(
+          "Firebase Authentication Email/Password sağlayıcısı henüz aktif değil.",
+          "Firebase Email/Password sign-in is not enabled yet."
+        );
+      default:
+        return t(
+          "Kimlik doğrulama sırasında bir hata oluştu. Lütfen tekrar deneyin.",
+          "Authentication failed. Please try again."
+        );
+    }
+  };
+
+  const loginWithAguEmail = async (
+    email: string,
+    password: string
+  ): Promise<{ ok: boolean; error?: string }> => {
     const trimmedEmail = email.trim().toLowerCase();
     if (!AGU_EMAIL_REGEX.test(trimmedEmail)) {
       return {
         ok: false,
-        error: "Sadece @agu.edu.tr uzantılı Abdullah Gül Üniversitesi e-posta adresleri kabul edilmektedir.",
+        error: t(
+          "Sadece @agu.edu.tr uzantılı Abdullah Gül Üniversitesi e-posta adresleri kabul edilmektedir.",
+          "Only @agu.edu.tr Abdullah Gül University email addresses are accepted."
+        ),
       };
     }
     if (password.length < 6) {
       return {
         ok: false,
-        error: "Şifreniz en az 6 karakter olmalıdır.",
-      };
-    }
-    if (db && !usersLoadedRef.current) {
-      return {
-        ok: false,
-        error: "Kampüs veritabanına bağlanılıyor, birkaç saniye sonra tekrar dene.",
+        error: t(
+          "Şifreniz en az 6 karakter olmalıdır.",
+          "Your password must be at least 6 characters long."
+        ),
       };
     }
 
-    // Read the profile back from the Firestore `users` collection (or demo seed)
+    if (auth) {
+      try {
+        await signInWithEmailAndPassword(auth, trimmedEmail, password);
+      } catch (err) {
+        return { ok: false, error: mapFirebaseAuthError(err) };
+      }
+    }
+
     const existing = findStoredUser(trimmedEmail);
     if (existing) {
       setCurrentUser(existing);
@@ -635,21 +719,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return { ok: true };
     }
 
-    // Unknown email: create an account that must complete onboarding
     const newUser = buildNewUser(trimmedEmail);
     setCurrentUser(newUser);
     setIsAuthModalOpen(false);
     setIsOnboardingOpen(true);
     upsertUser(newUser);
     showToast(
-      t("Kampüs hesabın oluşturuldu 🎓", "Campus account created 🎓"),
-      t("Şimdi profilini tamamla.", "Now complete your profile."),
+      t("Hoş geldin! 🎓", "Welcome! 🎓"),
+      t("Şimdi profilini tamamla.", "Now complete your campus profile."),
       "info"
     );
     return { ok: true };
   };
 
-  const registerWithAguEmail = (email: string, password: string) => {
+  const registerWithAguEmail = async (
+    email: string,
+    password: string
+  ): Promise<{ ok: boolean; error?: string }> => {
     const trimmedEmail = email.trim().toLowerCase();
     if (!AGU_EMAIL_REGEX.test(trimmedEmail)) {
       return {
@@ -669,40 +755,77 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ),
       };
     }
-    if (db && !usersLoadedRef.current) {
-      return {
-        ok: false,
-        error: t(
-          "Kampüs veritabanına bağlanılıyor, birkaç saniye sonra tekrar dene.",
-          "Connecting to campus database, please try again in a second."
-        ),
-      };
-    }
-    const existing = findStoredUser(trimmedEmail);
-    if (existing && !existing.needsOnboarding) {
-      return {
-        ok: false,
-        error: t(
-          'Bu e-posta ile zaten bir hesap var. Lütfen "Giriş Yap" sekmesini kullan.',
-          'An account with this email already exists. Please use the "Log In" tab.'
-        ),
-      };
+
+    if (auth) {
+      try {
+        await createUserWithEmailAndPassword(auth, trimmedEmail, password);
+      } catch (err) {
+        return { ok: false, error: mapFirebaseAuthError(err) };
+      }
     }
 
-    const newUser = existing || buildNewUser(trimmedEmail);
-    setCurrentUser(newUser);
+    const existing = findStoredUser(trimmedEmail);
+    const userObj = existing || buildNewUser(trimmedEmail);
+    const needsSetup = Boolean(userObj.needsOnboarding) || !userObj.fullName;
+
+    setCurrentUser(userObj);
     setIsAuthModalOpen(false);
-    setIsOnboardingOpen(true);
-    upsertUser(newUser);
+    setIsOnboardingOpen(needsSetup);
+    upsertUser(userObj);
+
     showToast(
       t("Kayıt Başarılı! 🎓", "Registration Successful! 🎓"),
-      t(
-        "Şimdi kampüs profilini tamamlayarak hemen ilan paylaşmaya başlayabilirsin.",
-        "Complete your campus profile now to start sharing items."
-      ),
+      needsSetup
+        ? t(
+            "Şimdi kampüs profilini tamamlayarak hemen ilan paylaşmaya başlayabilirsin.",
+            "Complete your campus profile now to start sharing items."
+          )
+        : t(
+            "Mevcut kampüs profilinle hesabın bağlandı!",
+            "Your existing campus profile has been linked!"
+          ),
       "info"
     );
     return { ok: true };
+  };
+
+  const sendPasswordReset = async (
+    email: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const trimmedEmail = email.trim().toLowerCase();
+    if (!AGU_EMAIL_REGEX.test(trimmedEmail)) {
+      return {
+        ok: false,
+        error: t(
+          "Lütfen kayıtlı @agu.edu.tr e-posta adresinizi girin.",
+          "Please enter your registered @agu.edu.tr email address."
+        ),
+      };
+    }
+    if (!auth) {
+      return {
+        ok: false,
+        error: t(
+          "Firebase Authentication bağlantısı kurulamadı.",
+          "Firebase Authentication is not available."
+        ),
+      };
+    }
+    try {
+      auth.languageCode = lang;
+      await sendPasswordResetEmail(auth, trimmedEmail);
+      showToast(
+        t("Şifre Sıfırlama Maili Gönderildi 📧", "Password Reset Email Sent 📧"),
+        t(
+          `${trimmedEmail} gelen kutunu (ve gereksiz/spam klasörünü) kontrol et.`,
+          `Check your inbox (and spam folder) for ${trimmedEmail}.`
+        ),
+        "info"
+      );
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: mapFirebaseAuthError(err) };
+    }
   };
 
   const completeOnboarding = (
@@ -739,12 +862,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
+    if (auth) {
+      signOut(auth).catch(() => {});
+    }
     setCurrentUser(null);
     setIsOnboardingOpen(false);
     setIsDashboardOpen(false);
     setSelectedProduct(null);
     setSelectedNeedPost(null);
-    showToast("Çıkış Yapıldı", "Tekrar görüşmek üzere!", "info");
+    showToast(
+      t("Çıkış Yapıldı", "Logged Out"),
+      t("Tekrar görüşmek üzere!", "See you soon!"),
+      "info"
+    );
   };
 
   const updateProfile = (
@@ -1537,6 +1667,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         requireAuth,
         loginWithAguEmail,
         registerWithAguEmail,
+        sendPasswordReset,
         completeOnboarding,
         loginAsDemoUser,
         logout,
